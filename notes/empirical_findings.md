@@ -163,3 +163,36 @@ Notice `tested / a^(1/3)` grows strictly linearly in $\log a$ (`+0.67` to `+0.73
 | 24 (48b) | 6,235,297 | `opt_L24_C8` | 101,025 | 57,122 (56.5%) | 70,162 | 1,354,589 | **0.99 s** |
 | 26 (52b) | 24,941,125 | `opt_L24_C8` | 328,922 | 192,570 (58.5%) | 201,043 | 3,445,186 | **3.16 s** |
 | 28 (56b) | 99,764,500 | `opt_L24_C8` | 1,022,871 | 607,656 (59.4%) | 557,894 | 8,693,432 | **9.99 s** |
+
+
+---
+
+## 9. Controlled Before/After Benchmark: ModeNexus Signed-CNF Domain-Narrowing BCP
+
+Installed updated local ModeNexus wheel (`E:\Projects\modenexus`, signed-CNF domain-narrowing BCP + clause-bitmask/variable-indexed FD compilation; 34/34 tests passing) and re-ran `fd_vs_boolean_mul.py` and `fd_partial_z_factoring.py` against the snapshotted `0.2.0` baselines (`*_0.2.0.json`).
+
+### Universal Multiplication Highlights (`fd_vs_boolean_mul.json` vs. `*_0.2.0.json`)
+
+| Case | `0.2.0` Time (Dec) | New Time (Dec) | Speedup / Dec Change |
+|---|---:|---:|---:|
+| `fd_radix4 n=4 dynamic` | 3.02s (8,938) | **0.28s (1,377)** | **$10.8\times$ faster**, $6.5\times$ fewer dec |
+| `fd_radix4 n=4 minfill` | 0.96s (2,635) | **0.09s (552)** | **$10.9\times$ faster**, $4.8\times$ fewer dec |
+| `fd_bin n=6 interleaved` | 1.62s (2,876) | **1.12s (2,876)** | $1.4\times$ faster ($2.3\times$ vs `bool_cnf`) |
+| `fd_bin n=6 minfill` | 6.92s (8,121) | **3.94s (8,121)** | $1.8\times$ faster |
+| `fd_radix4 n=6 interleaved` | 3.70s (1,232) | **1.71s (1,232)** | $2.2\times$ faster |
+| `fd_radix8 n=6 minfill` | *timeout (>15s)* | **3.41s (6,679)** | Now completes (`11.11` edges/$4^n$, lowest of all $n=6$) |
+
+### Partial-$Z$ & Full-$Z$ Factoring Highlights (`fd_partial_z_factoring.json` vs. `*_0.2.0.json`)
+
+| Case | `0.2.0` Time (Dec) | New Time (Dec) | Speedup / Dec Change |
+|---|---:|---:|---:|
+| `n=6 fd_radix4 full_z interleaved` | 0.175s (55) | **0.045s (11)** | **$3.9\times$ faster**, $5.0\times$ fewer dec |
+| `n=6 fd_radix8 full_z interleaved` | 0.138s (45) | **0.035s (5)** | **$4.0\times$ faster**, $9.0\times$ fewer dec |
+| `n=8 fd_radix4 full_z interleaved` | 2.076s (215) | **0.281s (43)** | **$7.4\times$ faster**, $5.0\times$ fewer dec |
+| `n=9 fd_radix8 full_z interleaved` | 4.065s (333) | **0.397s (37)** | **$10.3\times$ faster**, $9.0\times$ fewer dec |
+| `n=9 fd_radix8 lsb_mid interleaved` | 4.170s (333) | **0.423s (37)** | **$9.8\times$ faster** (now beats `fd_bin` `0.543s`!) |
+| `n=8 fd_bin msb_mid msb_operands` | *timeout (>12s)* | **7.840s (7,195)** | Now completes (`192` models) |
+| `n=6 fd_radix4 msb_mid msb_operands` | 4.652s (1,350) | 2.219s (**1,350**) | $2.1\times$ faster, **0 decision reduction** |
+| `n=6 fd_radix8 msb_mid msb_operands` | 1.363s (578) | 1.012s (**578**) | $1.3\times$ faster, **0 decision reduction** |
+
+**Key scientific takeaway:** Signed-CNF domain-narrowing BCP delivers **$4\text{--}10\times$ speedups** and **$5\text{--}9\times$ fewer decisions** on LSB/full-$Z$ multi-valued factoring (making `fd_radix8` at $n=9$ `lsb_mid` faster than binary `fd_bin`!), because invalid even-limb assignments immediately intersect the partner limb's domain to $\emptyset$ at depth 1. However, on `msb_mid`, decisions remain unchanged (`1,350` and `578`)—confirming that **MSB carry-chain blindness is structural and persists even under full signed-CNF domain-narrowing BCP**.
