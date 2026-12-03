@@ -1,0 +1,518 @@
+[
+  {
+    "width": 10,
+    "p": 613,
+    "q": 827,
+    "target": 506951,
+    "regime": "unconstrained",
+    "x_range": null,
+    "y_range": null,
+    "odd_x_in_range": 512,
+    "order": "interleaved_lsb",
+    "status": "ok",
+    "compile_s": 3.21732,
+    "nodes": 446,
+    "edges": 581,
+    "decisions": 421,
+    "dec_per_odd_x": 0.822,
+    "model_count": 2
+  },
+  {
+    "width": 10,
+    "p": 613,
+    "q": 827,
+    "target": 506951,
+    "regime": "sym_break_X",
+    "x_range": [
+      2,
+      712
+    ],
+    "y_range": null,
+    "odd_x_in_range": 355,
+    "order": "interleaved_lsb",
+    "status": "ok",
+    "compile_s": 2.57105,
+    "nodes": 301,
+    "edges": 300,
+    "decisions": 297,
+    "dec_per_odd_x": 0.837,
+    "model_count": 1
+  },
+  {
+    "width": 10,
+    "p": 613,
+    "q": 827,
+    "target": 506951,
+    "regime": "sym_break_X",
+    "x_range": [
+      2,
+      712
+    ],
+    "y_range": null,
+    "odd_x_in_range": 355,
+    "order": "msb_pref_1",
+    "status": "ok",
+    "compile_s": 2.44586,
+    "nodes": 301,
+    "edges": 300,
+    "decisions": 316,
+    "dec_per_odd_x": 0.89,
+    "model_count": 1
+  },
+  {
+    "width": 10,
+    "p": 613,
+    "q": 827,
+    "target": 506951,
+    "regime": "sym_break_X",
+    "x_range": [
+      2,
+      712
+    ],
+    "y_range": null,
+    "odd_x_in_range": 355,
+    "order": "msb_pref_2",
+    "status": "ok",
+    "compile_s": 2.59363,
+    "nodes": 301,
+    "edges": 300,
+    "decisions": 225,
+    "dec_per_odd_x": 0.634,
+    "model_count": 1
+  },
+  {
+    "width": 10,
+    "p": 613,
+    "q": 827,
+    "target": 506951,
+    "regime": "sym_break_X",
+    "x_range": [
+      2,
+      712
+    ],
+    "y_range": null,
+    "odd_x_in_range": 355,
+    "order": "msb_pref_3",
+    "status": "ok",
+    "compile_s": 3.50459,
+    "nodes": 301,
+    "edges": 300,
+    "decisions": 228,
+    "dec_per_odd_x": 0.642,
+    "model_count": 1
+  },
+  {
+    "width": 10,
+    "p": 613,
+    "q": 827,
+    "target": 506951,
+    "regime": "sym_break_X",
+    "x_range": [
+      2,
+      712
+    ],
+    "y_range": null,
+    "odd_x_in_range": 355,
+    "order": "msb_pref_4",
+    "status": "ok",
+    "compile_s": 3.40853,
+    "nodes": 301,
+    "edges": 300,
+    "decisions": 228,
+    "dec_per_odd_x": 0.642,
+    "model_count": 1
+  },
+  {
+    "width": 10,
+    "p": 613,
+    "q": 827,
+    "target": 506951,
+    "regime": "x_window",
+    "x_range": [
+      485,
+      712
+    ],
+    "y_range": null,
+    "odd_x_in_range": 114,
+    "order": "interleaved_lsb",
+    "status": "ok",
+    "compile_s": 1.90185,
+    "nodes": 301,
+    "edges": 300,
+    "decisions": 112,
+    "dec_per_odd_x": 0.982,
+    "model_count": 1
+  },
+  {
+    "width": 10,
+    "p": 613,
+    "q": 827,
+    "target": 506951,
+    "regime": "x_window",
+    "x_range": [
+      485,
+      712
+    ],
+    "y_range": null,
+    "odd_x_in_range": 114,
+    "order": "msb_pref_3",
+    "status": "ok",
+    "compile_s": 1.8447,
+    "nodes": 301,
+    "edges": 300,
+    "decisions": 113,
+    "dec_per_odd_x": 0.991,
+    "model_count": 1
+  },
+  {
+    "width": 10,
+    "p": 613,
+    "q": 827,
+    "target": 506951,
+    "regime": "x_window",
+    "x_range": [
+      485,
+      712
+    ],
+    "y_range": null,
+    "odd_x_in_range": 114,
+    "order": "msb_pref_4",
+    "status": "ok",
+    "compile_s": 2.17297,
+    "nodes": 301,
+    "edges": 300,
+    "decisions": 113,
+    "dec_per_odd_x": 0.991,
+    "model_count": 1
+  },
+  {
+    "width": 10,
+    "p": 613,
+    "q": 827,
+    "target": 506951,
+    "regime": "hyperbola_box",
+    "x_range": [
+      485,
+      712
+    ],
+    "y_range": [
+      713,
+      1023
+    ],
+    "odd_x_in_range": 114,
+    "order": "msb_pref_3",
+    "status": "ok",
+    "compile_s": 1.33267,
+    "nodes": 301,
+    "edges": 300,
+    "decisions": 112,
+    "dec_per_odd_x": 0.982,
+    "model_count": 1
+  },
+  {
+    "width": 10,
+    "p": 613,
+    "q": 827,
+    "target": 506951,
+    "regime": "hyperbola_box",
+    "x_range": [
+      485,
+      712
+    ],
+    "y_range": [
+      713,
+      1023
+    ],
+    "odd_x_in_range": 114,
+    "order": "msb_pref_4",
+    "status": "ok",
+    "compile_s": 1.4984,
+    "nodes": 301,
+    "edges": 300,
+    "decisions": 113,
+    "dec_per_odd_x": 0.991,
+    "model_count": 1
+  },
+  {
+    "width": 10,
+    "p": 613,
+    "q": 827,
+    "target": 506951,
+    "regime": "hyperbola_box",
+    "x_range": [
+      485,
+      712
+    ],
+    "y_range": [
+      713,
+      1023
+    ],
+    "odd_x_in_range": 114,
+    "order": "msb_pref_3_xy",
+    "status": "ok",
+    "compile_s": 1.6426,
+    "nodes": 301,
+    "edges": 300,
+    "decisions": 204,
+    "dec_per_odd_x": 1.789,
+    "model_count": 1
+  },
+  {
+    "width": 12,
+    "p": 2311,
+    "q": 3529,
+    "target": 8155519,
+    "regime": "unconstrained",
+    "x_range": null,
+    "y_range": null,
+    "odd_x_in_range": 2048,
+    "order": "interleaved_lsb",
+    "status": "ok",
+    "compile_s": 17.74234,
+    "nodes": 590,
+    "edges": 841,
+    "decisions": 1714,
+    "dec_per_odd_x": 0.837,
+    "model_count": 2
+  },
+  {
+    "width": 12,
+    "p": 2311,
+    "q": 3529,
+    "target": 8155519,
+    "regime": "sym_break_X",
+    "x_range": [
+      2,
+      2855
+    ],
+    "y_range": null,
+    "odd_x_in_range": 1427,
+    "order": "interleaved_lsb",
+    "status": "ok",
+    "compile_s": 12.80036,
+    "nodes": 433,
+    "edges": 432,
+    "decisions": 1198,
+    "dec_per_odd_x": 0.84,
+    "model_count": 1
+  },
+  {
+    "width": 12,
+    "p": 2311,
+    "q": 3529,
+    "target": 8155519,
+    "regime": "sym_break_X",
+    "x_range": [
+      2,
+      2855
+    ],
+    "y_range": null,
+    "odd_x_in_range": 1427,
+    "order": "msb_pref_1",
+    "status": "ok",
+    "compile_s": 14.85697,
+    "nodes": 433,
+    "edges": 432,
+    "decisions": 1285,
+    "dec_per_odd_x": 0.9,
+    "model_count": 1
+  },
+  {
+    "width": 12,
+    "p": 2311,
+    "q": 3529,
+    "target": 8155519,
+    "regime": "sym_break_X",
+    "x_range": [
+      2,
+      2855
+    ],
+    "y_range": null,
+    "odd_x_in_range": 1427,
+    "order": "msb_pref_2",
+    "status": "ok",
+    "compile_s": 13.90268,
+    "nodes": 433,
+    "edges": 432,
+    "decisions": 915,
+    "dec_per_odd_x": 0.641,
+    "model_count": 1
+  },
+  {
+    "width": 12,
+    "p": 2311,
+    "q": 3529,
+    "target": 8155519,
+    "regime": "sym_break_X",
+    "x_range": [
+      2,
+      2855
+    ],
+    "y_range": null,
+    "odd_x_in_range": 1427,
+    "order": "msb_pref_3",
+    "status": "ok",
+    "compile_s": 16.80476,
+    "nodes": 433,
+    "edges": 432,
+    "decisions": 916,
+    "dec_per_odd_x": 0.642,
+    "model_count": 1
+  },
+  {
+    "width": 12,
+    "p": 2311,
+    "q": 3529,
+    "target": 8155519,
+    "regime": "sym_break_X",
+    "x_range": [
+      2,
+      2855
+    ],
+    "y_range": null,
+    "odd_x_in_range": 1427,
+    "order": "msb_pref_4",
+    "status": "ok",
+    "compile_s": 20.44255,
+    "nodes": 433,
+    "edges": 432,
+    "decisions": 916,
+    "dec_per_odd_x": 0.642,
+    "model_count": 1
+  },
+  {
+    "width": 12,
+    "p": 2311,
+    "q": 3529,
+    "target": 8155519,
+    "regime": "x_window",
+    "x_range": [
+      1799,
+      2823
+    ],
+    "y_range": null,
+    "odd_x_in_range": 513,
+    "order": "interleaved_lsb",
+    "status": "ok",
+    "compile_s": 11.0561,
+    "nodes": 433,
+    "edges": 432,
+    "decisions": 511,
+    "dec_per_odd_x": 0.996,
+    "model_count": 1
+  },
+  {
+    "width": 12,
+    "p": 2311,
+    "q": 3529,
+    "target": 8155519,
+    "regime": "x_window",
+    "x_range": [
+      1799,
+      2823
+    ],
+    "y_range": null,
+    "odd_x_in_range": 513,
+    "order": "msb_pref_3",
+    "status": "ok",
+    "compile_s": 12.32275,
+    "nodes": 433,
+    "edges": 432,
+    "decisions": 512,
+    "dec_per_odd_x": 0.998,
+    "model_count": 1
+  },
+  {
+    "width": 12,
+    "p": 2311,
+    "q": 3529,
+    "target": 8155519,
+    "regime": "x_window",
+    "x_range": [
+      1799,
+      2823
+    ],
+    "y_range": null,
+    "odd_x_in_range": 513,
+    "order": "msb_pref_4",
+    "status": "ok",
+    "compile_s": 11.3205,
+    "nodes": 433,
+    "edges": 432,
+    "decisions": 512,
+    "dec_per_odd_x": 0.998,
+    "model_count": 1
+  },
+  {
+    "width": 12,
+    "p": 2311,
+    "q": 3529,
+    "target": 8155519,
+    "regime": "hyperbola_box",
+    "x_range": [
+      1799,
+      2823
+    ],
+    "y_range": [
+      2889,
+      4095
+    ],
+    "odd_x_in_range": 513,
+    "order": "msb_pref_3",
+    "status": "ok",
+    "compile_s": 7.71933,
+    "nodes": 433,
+    "edges": 432,
+    "decisions": 512,
+    "dec_per_odd_x": 0.998,
+    "model_count": 1
+  },
+  {
+    "width": 12,
+    "p": 2311,
+    "q": 3529,
+    "target": 8155519,
+    "regime": "hyperbola_box",
+    "x_range": [
+      1799,
+      2823
+    ],
+    "y_range": [
+      2889,
+      4095
+    ],
+    "odd_x_in_range": 513,
+    "order": "msb_pref_4",
+    "status": "ok",
+    "compile_s": 8.77166,
+    "nodes": 433,
+    "edges": 432,
+    "decisions": 512,
+    "dec_per_odd_x": 0.998,
+    "model_count": 1
+  },
+  {
+    "width": 12,
+    "p": 2311,
+    "q": 3529,
+    "target": 8155519,
+    "regime": "hyperbola_box",
+    "x_range": [
+      1799,
+      2823
+    ],
+    "y_range": [
+      2889,
+      4095
+    ],
+    "odd_x_in_range": 513,
+    "order": "msb_pref_3_xy",
+    "status": "ok",
+    "compile_s": 9.78076,
+    "nodes": 433,
+    "edges": 432,
+    "decisions": 940,
+    "dec_per_odd_x": 1.832,
+    "model_count": 1
+  }
+]

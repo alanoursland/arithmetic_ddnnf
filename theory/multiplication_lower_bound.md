@@ -131,7 +131,8 @@ which rearranges to $|E(C)| \ge \frac{2^{2n/3} - 8n}{2n + 2} = \Omega(2^{2n/3}/n
    - It does **not** contradict subexponential `#SAT` or tensor-network factoring: exact counting via algebraic cancellation or tensor contraction does not materialize a decomposable Boolean representation of all $2^{2n}$ solutions.
 4. **Comparison with ModeNexus empirical baseline (`results/baseline_add_vs_mul.json`):**
    - Universal ripple-carry addition (`interleaved`) scales **strictly linearly**: $\text{nodes}(n) = 20n - 3$, $\text{edges}(n) = 32n - 12$ for $n = 2 \dots 8$.
-   - Universal schoolbook multiplication (`minfill`) grows exponentially: 56 ($n=2$), 185 ($n=3$), 603 ($n=4$), 2,243 ($n=5$), 8,568 ($n=6$) nodes—a growth factor of $\approx 3.8\times$ per bit (approaching $2^2 = 4$, well above the $\approx 2^{2/3} \approx 1.59\times$ lower-bound floor).
+   - Universal schoolbook multiplication (`minfill`) grows exponentially: 56 ($n=2$), 185 ($n=3$), 603 ($n=4$), 2,243 ($n=5$), 8,568 ($n=6$) nodes. Dividing by $4^n = 2^{2n}$ yields `nodes / 4^n` = 3.50, 2.89, 2.36, 2.19, 2.09—converging toward $\approx 2.0 \cdot 4^n$ as the zero-operand fraction $(2^{n+1} - 1)/4^n$ vanishes.
+   - **Theoretical–empirical gap:** Theorem 1 establishes an unconditional floor of $\Omega(2^{2n/3}/n)$ ($\approx 1.59^n$), whereas schoolbook DPLL compilation sits at the trivial $\Theta(4^n)$ ceiling. Whether *any* alternative encoding, variable order, or compiler architecture can pull the empirical growth base meaningfully below $4$—or whether the true DNNF complexity of $M_n$ is closer to $2^n$ or $2^{2n}$—is a central open question for the empirical program.
 
 ---
 

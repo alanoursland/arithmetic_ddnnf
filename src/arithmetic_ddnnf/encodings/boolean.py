@@ -161,6 +161,28 @@ class BooleanArithmeticEncoding:
             order.append(self.y_vars[i])
         return order
 
+    def msb_prefix_then_lsb_order(
+        self, prefix_bits: int, *, include_y_prefix: bool = False
+    ) -> List[int]:
+        """Branch on top ``prefix_bits`` of X (and optionally Y), then LSB-interleaved."""
+        if not (0 <= prefix_bits <= self.width):
+            raise ValueError(
+                f"prefix_bits ({prefix_bits}) must be in 0..{self.width}"
+            )
+        order: List[int] = []
+        seen: set[int] = set()
+        for i in range(self.width - 1, self.width - 1 - prefix_bits, -1):
+            order.append(self.x_vars[i])
+            seen.add(self.x_vars[i])
+            if include_y_prefix:
+                order.append(self.y_vars[i])
+                seen.add(self.y_vars[i])
+        for v in self.interleaved_var_order():
+            if v not in seen:
+                order.append(v)
+                seen.add(v)
+        return order
+
 
 # ----------------------------------------------------------------------
 # Parsimonious gate primitives (zero extra auxiliary variables)
