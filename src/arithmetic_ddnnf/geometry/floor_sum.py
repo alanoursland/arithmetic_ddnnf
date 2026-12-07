@@ -4,13 +4,13 @@ For an odd integer ``a >= 3`` and odd candidate divisors ``d = 2t + 1``
 (``t >= 1``), every divisor ``d | a`` has an odd quotient ``2s + 1``, yielding
 the exact divisor indicator:
 
-    1[(2t + 1) | a] = floor((a - 2t - 1) / (4t + 2))
-                    - floor((a - 2t - 3) / (4t + 2))
+    1[(2t + 1) | a] = floor(-1/2 + a / (4t + 2))
+                    - floor(-1/2 + (a - 2) / (4t + 2))
 
 On any interval ``t in [t0, t1]`` (``t0 >= 1``), convexity of the hyperbola
 gives exact rational affine bounds:
-  - Secant upper bound:          U(t) >= (a - 2t - 1) / (4t + 2)
-  - Midpoint-tangent lower bound: L(t) <= (a - 2t - 3) / (4t + 2)
+  - Secant upper bound:           U(t) >= f(t)
+  - Midpoint-tangent lower bound: L(t) <= g(t)
 
 Summing ``floor(U(t)) - floor(L(t))`` via the exact integer Euclidean
 ``floor_sum`` gives a 100% certified upper bound ``B(t0, t1)`` on the number
@@ -21,7 +21,7 @@ entire interval is provably divisor-free and pruned in O(log a) time.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import List, Optional, Tuple
+from typing import List, Tuple
 
 
 def floor_sum(n: int, m: int, a: int, b: int) -> int:
@@ -30,19 +30,19 @@ def floor_sum(n: int, m: int, a: int, b: int) -> int:
     Uses the standard iterative Euclidean lattice-point reduction in O(log m)
     exact integer operations (zero floating point).
     """
+    _divmod = divmod
     ans = 0
     while True:
         if a >= m:
-            ans += (n - 1) * n * (a // m) // 2
-            a %= m
+            q, a = _divmod(a, m)
+            ans += ((n - 1) * n >> 1) * q
         if b >= m:
-            ans += n * (b // m)
-            b %= m
+            q, b = _divmod(b, m)
+            ans += n * q
         y_max = a * n + b
         if y_max < m:
             return ans
-        n = y_max // m
-        b = y_max % m
+        n, b = _divmod(y_max, m)
         m, a = a, m
 
 
@@ -52,23 +52,34 @@ def floor_sum_signed(n: int, m: int, a: int, b: int) -> int:
         return 0
     if m <= 0:
         raise ValueError(f"modulus m must be positive; got {m}")
+    _divmod = divmod
     ans = 0
     if a < 0:
-        q, r = divmod(a, m)
-        ans += (n - 1) * n * q // 2
-        a = r
+        q, a = _divmod(a, m)
+        ans += ((n - 1) * n >> 1) * q
     if b < 0:
-        q, r = divmod(b, m)
+        q, b = _divmod(b, m)
         ans += n * q
-        b = r
-    return ans + floor_sum(n, m, a, b)
+    while True:
+        if a >= m:
+            q, a = _divmod(a, m)
+            ans += ((n - 1) * n >> 1) * q
+        if b >= m:
+            q, b = _divmod(b, m)
+            ans += n * q
+        y_max = a * n + b
+        if y_max < m:
+            return ans
+        n, b = _divmod(y_max, m)
+        m, a = a, m
 
 
 def certified_odd_divisor_upper_bound(a: int, t0: int, t1: int) -> int:
     """Certified upper bound on ``#{t in [t0, t1] : (2t + 1) | a}`` for odd ``a >= 3, t0 >= 1``.
 
     Computes ``sum_{t=t0}^{t1} floor(U(t)) - sum_{t=t0}^{t1} floor(L(t))``
-    in O(log a) exact integer arithmetic.
+    in O(log a) exact integer arithmetic. Since ``a``, ``a - 2``, ``d0``, ``d1``,
+    and ``dm`` are all odd, both numerators and denominators cancel a factor of 2.
     """
     if t0 > t1:
         return 0
@@ -80,26 +91,26 @@ def certified_odd_divisor_upper_bound(a: int, t0: int, t1: int) -> int:
     n = t1 - t0 + 1
     d0 = 2 * t0 + 1
     d1 = 2 * t1 + 1
-    tm = (t0 + t1) // 2
+    tm = (t0 + t1) >> 1
     dm = 2 * tm + 1
+    a2 = a - 2
 
-    # Re-index i = t1 - t in [0, n - 1] so both affine functions have positive slope.
-    # Secant upper bound: U(t1 - i) = (2*a * i + d0 * (a - d1)) / (2 * d0 * d1)
+    # Secant upper bound (factor of 2 cancelled):
+    # U(t1 - i) = (a * i + d0 * ((a - d1) >> 1)) / (d0 * d1)
     upper_sum = floor_sum_signed(
         n,
-        2 * d0 * d1,
-        2 * a,
-        d0 * (a - d1),
+        d0 * d1,
+        a,
+        d0 * ((a - d1) >> 1),
     )
 
-    # Midpoint-tangent lower bound at tm:
-    # L(t1 - i) = (2*(a - 2) * i + dm*(a - 2 - dm) - 2*(a - 2)*(t1 - tm)) / (2 * dm^2)
-    a2 = a - 2
+    # Midpoint-tangent lower bound at tm (factor of 2 cancelled):
+    # L(t1 - i) = (a2 * i + dm * ((a2 - dm) >> 1) - a2 * (t1 - tm)) / (dm * dm)
     lower_sum = floor_sum_signed(
         n,
-        2 * dm * dm,
-        2 * a2,
-        dm * (a2 - dm) - 2 * a2 * (t1 - tm),
+        dm * dm,
+        a2,
+        dm * ((a2 - dm) >> 1) - a2 * (t1 - tm),
     )
 
     return upper_sum - lower_sum
@@ -158,15 +169,23 @@ def find_divisors_in_range(
     if start_d > end_d:
         return found, stats
 
-    t0 = (start_d - 1) // 2
-    t1 = (end_d - 1) // 2
+    t0 = (start_d - 1) >> 1
+    t1 = (end_d - 1) >> 1
+
+    _divmod = divmod
+    a2 = a - 2
+    use_skip = curvature_skip_threshold > 0
+    max_depth = 0
 
     # Explicit DFS stack: (left_t, right_t, depth)
     stack: List[Tuple[int, int, int]] = [(t0, t1, 0)]
+    pop = stack.pop
+    append = stack.append
+
     while stack:
-        l_t, r_t, depth = stack.pop()
-        if depth > stats.max_depth:
-            stats.max_depth = depth
+        l_t, r_t, depth = pop()
+        if depth > max_depth:
+            max_depth = depth
 
         width = r_t - l_t + 1
         if width <= leaf_threshold:
@@ -175,29 +194,79 @@ def find_divisors_in_range(
                 if a % d == 0:
                     found.append(d)
                     if stop_after_first:
+                        stats.max_depth = max_depth
                         found.sort()
                         return found, stats
             continue
 
-        mid = (l_t + r_t) // 2
-        if curvature_skip_threshold > 0:
-            dm = 2 * mid + 1
+        mid = (l_t + r_t) >> 1
+        dm = 2 * mid + 1
+        if use_skip:
             if a * (width * width * width) > curvature_skip_threshold * (dm * dm * dm):
                 stats.intervals_skipped += 1
-                stack.append((mid + 1, r_t, depth + 1))
-                stack.append((l_t, mid, depth + 1))
+                nd = depth + 1
+                append((mid + 1, r_t, nd))
+                append((l_t, mid, nd))
                 continue
 
         stats.intervals_tested += 1
-        bound = certified_odd_divisor_upper_bound(a, l_t, r_t)
-        if bound == 0:
+
+        # Inlined secant upper sum: U(r_t - i) = (a * i + d0 * ((a - d1) >> 1)) / (d0 * d1)
+        d0 = 2 * l_t + 1
+        d1 = 2 * r_t + 1
+        n = width
+        m = d0 * d1
+        aa = a
+        bb = d0 * ((a - d1) >> 1)
+        u_sum = 0
+        if bb < 0:
+            q, bb = _divmod(bb, m)
+            u_sum += n * q
+        while True:
+            if aa >= m:
+                q, aa = _divmod(aa, m)
+                u_sum += ((n - 1) * n >> 1) * q
+            if bb >= m:
+                q, bb = _divmod(bb, m)
+                u_sum += n * q
+            y_max = aa * n + bb
+            if y_max < m:
+                break
+            n, bb = _divmod(y_max, m)
+            m, aa = aa, m
+
+        # Inlined midpoint-tangent lower sum:
+        # L(r_t - i) = (a2 * i + dm * ((a2 - dm) >> 1) - a2 * (r_t - mid)) / (dm * dm)
+        n = width
+        m = dm * dm
+        aa = a2
+        bb = dm * ((a2 - dm) >> 1) - a2 * (r_t - mid)
+        l_sum = 0
+        if bb < 0:
+            q, bb = _divmod(bb, m)
+            l_sum += n * q
+        while True:
+            if aa >= m:
+                q, aa = _divmod(aa, m)
+                l_sum += ((n - 1) * n >> 1) * q
+            if bb >= m:
+                q, bb = _divmod(bb, m)
+                l_sum += n * q
+            y_max = aa * n + bb
+            if y_max < m:
+                break
+            n, bb = _divmod(y_max, m)
+            m, aa = aa, m
+
+        if u_sum == l_sum:
             stats.intervals_pruned += 1
             continue
 
-        # Push right first so left is explored first (finding smallest divisor first).
-        stack.append((mid + 1, r_t, depth + 1))
-        stack.append((l_t, mid, depth + 1))
+        nd = depth + 1
+        append((mid + 1, r_t, nd))
+        append((l_t, mid, nd))
 
+    stats.max_depth = max_depth
     found.sort()
     return found, stats
 

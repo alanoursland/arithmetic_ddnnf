@@ -1,0 +1,6 @@
+name = "arithmetic_ddnnf"
+version = "0.1.0"
+defaultTargets = ["ArithmeticDdnnf"]
+
+[[lean_lib]]
+name = "ArithmeticDdnnf"

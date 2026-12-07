@@ -58,9 +58,9 @@ Logical propagation prunes the exterior of the feasible box cleanly (e.g., `msb_
 Across balanced semiprimes from 36 to 56 bits (pure Python, `leaf_threshold=24`, `curvature_skip_threshold=8`):
 - 56-bit semiprime ($99.8\text{M}$ odd candidates) factored in **`9.99 s`**, excluding `91.3%` of candidates.
 - Direct checks grow by **`2.523×`** per $+4$ product bits (exact $2^{4/3} = 2.520\times$).
-- `direct_leaves / a^(1/3)` converges to **`1.070`**, within `0.4%` of the Poisson curvature integral $(1/2)^{1/3}\Gamma(2/3) \approx 1.075$.
+- Terminal direct-check blocks $D / a^{1/3}$ track the continuous Poisson curvature heuristic $2^{-1/3}\Gamma(2/3) \approx 1.0748$ (`1.0703` at `skip=8`, `1.0637` at `skip=0` on the 56-bit run). See [curvature_constant_audit.md](../theory/curvature_constant_audit.md) for the controlled cutoff and skip-guard sensitivity audit.
 
-*(Epistemic note: agreement to $0.4\%$ over finite bit widths is strong empirical support for the heuristic model, not yet a rigorous average-case proof.)*
+*(Epistemic note: the `-0.0066` shift from disabling the skip guard exceeds the original `0.0045` gap to `1.0748`, and terminal blocks are correlated deterministic intervals rather than independent Poisson draws; the data support approximate $a^{1/3}$ scaling and order-1 heuristic agreement, not a universal asymptotic constant.)*
 
 ---
 

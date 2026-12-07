@@ -1,0 +1,72 @@
+[
+  {
+    "operation": "multiplication",
+    "width": 1,
+    "models": 4,
+    "full_operand_certificate_models": 1,
+    "balanced_partitions": 4,
+    "maximum_rectangle": 2,
+    "witness_side_a_mask": 1,
+    "variable_order": "X LSB first, then Y LSB first (multiplication only), then Z LSB first"
+  },
+  {
+    "operation": "multiplication",
+    "width": 2,
+    "models": 16,
+    "full_operand_certificate_models": 9,
+    "balanced_partitions": 48,
+    "maximum_rectangle": 4,
+    "witness_side_a_mask": 3,
+    "variable_order": "X LSB first, then Y LSB first (multiplication only), then Z LSB first"
+  },
+  {
+    "operation": "multiplication",
+    "width": 3,
+    "models": 64,
+    "full_operand_certificate_models": 49,
+    "balanced_partitions": 1600,
+    "maximum_rectangle": 16,
+    "witness_side_a_mask": 3,
+    "variable_order": "X LSB first, then Y LSB first (multiplication only), then Z LSB first"
+  },
+  {
+    "operation": "squaring",
+    "width": 2,
+    "models": 4,
+    "full_operand_certificate_models": 4,
+    "balanced_partitions": 16,
+    "maximum_rectangle": 2,
+    "witness_side_a_mask": 1,
+    "variable_order": "X LSB first, then Y LSB first (multiplication only), then Z LSB first"
+  },
+  {
+    "operation": "squaring",
+    "width": 3,
+    "models": 8,
+    "full_operand_certificate_models": 8,
+    "balanced_partitions": 192,
+    "maximum_rectangle": 4,
+    "witness_side_a_mask": 1,
+    "variable_order": "X LSB first, then Y LSB first (multiplication only), then Z LSB first"
+  },
+  {
+    "operation": "squaring",
+    "width": 4,
+    "models": 16,
+    "full_operand_certificate_models": 16,
+    "balanced_partitions": 768,
+    "maximum_rectangle": 4,
+    "witness_side_a_mask": 3,
+    "variable_order": "X LSB first, then Y LSB first (multiplication only), then Z LSB first"
+  },
+  {
+    "operation": "squaring",
+    "width": 5,
+    "models": 32,
+    "full_operand_certificate_models": 32,
+    "balanced_partitions": 10240,
+    "maximum_rectangle": 8,
+    "witness_side_a_mask": 3,
+    "variable_order": "X LSB first, then Y LSB first (multiplication only), then Z LSB first"
+  }
+]

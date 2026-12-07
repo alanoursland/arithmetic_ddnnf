@@ -1,6 +1,7 @@
 # Exponential DNNF Lower Bound for Universal Integer Multiplication
 
-**Status:** Complete mathematical proof audited for gaps; literature novelty check in progress (see Section 5).
+**Status:** Complete mathematical proof audited for gaps; literature novelty check in progress (see Section 5).  
+**Update:** A sharper smoothing-free version removing the $1/n$ factor ($\Omega(2^{2n/3})$ for multiplication and $\Omega(2^{n/3})$ for squaring via trace-local smoothness on $U$-essential certificates) is recorded separately in [essential_certificates_lower_bound.md](essential_certificates_lower_bound.md).
 
 ---
 
