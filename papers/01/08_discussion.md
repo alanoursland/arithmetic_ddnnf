@@ -1,26 +1,23 @@
-# Section 8: Discussion, Limitations, and Open Problems
+<!-- P1 Section 8. Budget: approximately 0.85 pages. -->
 
-*(Draft sketch for Paper 01.)*
+# 8. Discussion, Limitations, and Open Problems
 
----
+## 8.1 Putting the Three Regimes Together
 
-## 8.1 Counting vs. Compiling: Putting the Three Regimes Together
+Viewed side by side, our theoretical and empirical results separate three distinct layers of difficulty in integer multiplication:
 
-- **Synthesis:** Our results separate three distinct ways of attacking integer multiplication and factorization:
-  1. **Universal decomposable compilation ($M_n$ in DNNF):** Unconditionally exponential ($\Omega(2^n)$ wires for both $M_n$ and $S_n$ via the Sidon/Minkowski wire injection, alongside sharp $2^{\lfloor 4n/3 \rfloor}$ and $2^{\lfloor 2n/3 \rfloor}$ operand-balanced rectangle bounds for the full unconditioned relations).
-  2. **Local logical propagation ($XY = a$ in CNF/FD DPLL):** Suffers both LSB–MSB carry-chain asymmetry (persisting even under signed-CNF domain-narrowing BCP) and a hard $K - 1$ decision floor inside any feasible hyperbola window.
-  3. **Global piecewise-linear convex geometry ($k = 1$ `floor_sum`):** Breaks the $\Theta(a^{1/2})$ floor cleanly to $\Theta(a^{1/3} \log a)$ intervals / $\Theta(a^{1/3})$ terminal blocks—still exponential in bit-length $n$, because piecewise-linear approximation cannot beat the curvature of $y = a/x$.
-- **Broader lesson:** Beating $O(a^{1/3})$ in divisor counting or factoring requires moving beyond both variable-disjoint logical decomposition and piecewise-linear geometry—into higher-order analytic number theory (e.g., exponential sums / Diophantine approximation) or algebraic structure (factor bases, sieves, algebraic number fields).
+First, **universal decomposable compilation** of $M_n$ and $S_n$ is unconditionally exponential ($\Omega(2^n)$ wires via the Sidon/Minkowski wire injection, alongside sharp $2^{\lfloor 4n/3 \rfloor}$ and $2^{\lfloor 2n/3 \rfloor}$ operand-balanced rectangle bounds on the full unconditioned relations). Even without determinism, structuredness, or restrictions on auxiliary variables, a decomposable circuit cannot compress the bilinear coupling between $X$ and $Y$.
 
-## 8.2 Limitations and Epistemic Scope
+Second, **local logical propagation** on fixed-$a$ factoring splits sharply by bit direction. Low-bit conditioning executes exact 2-adic Hensel lifting via plain unit propagation, whereas high-bit conditioning stalls along $xy \approx A$—a carry-chain blindness that persists under MSB-first branching and under full signed-CNF domain-narrowing BCP. Inside a feasible hyperbola window, zero-auxiliary range comparators simplify residual clauses but leave plain DPLL propagation locked at the exact $K - 1$ ($\Theta(a^{1/2})$) decision floor.
 
-- **Compiler architecture (DPLL vs. CDCL):** ModeNexus's pure-Python compiler is a DPLL-based d-DNNF compiler without clause learning (CDCL). While our universal lower bounds (Theorems 1–2) apply to *every* DNNF regardless of how it is constructed, the empirical $K - 1$ factoring floor in Section 6 could potentially be softened by CDCL conflict clauses or algebraic preprocessing. Evaluating CDCL-based d-DNNF compilers (`c2d`, `dsharp`, `D4`) on $n = 6$ universal $M_n$ and $n = 10, 12$ `hyperbola_box` instances is an explicit next step.
-- **Lean 4 mechanization scope:** Our Lean 4 artifact (`lean/ArithmeticDdnnf/`, core Lean 4.36.0, zero Mathlib) now machine-checks all three theoretical pillars end-to-end: arbitrary-fan-in DNNF wire lower bounds (`MultiDAG.lean`), zero-auxiliary range comparators (`Comparators.lean`), and the Euclidean `floor_sum` odd-lattice certified exclusion algorithm (`FloorSum.lean`, `OddLattice.lean`). The remaining bridge to runtime execution is only the Python translation of the verified `floorSumSigned` recurrence in `floor_sum.py` (covered by property tests).
-- **Empirical scaling scope:** All ModeNexus experiments cover $n \le 12$, and the `floor_sum` scaling sweeps cover balanced semiprimes up to 56 bits; the Poisson curvature constant $2^{-1/3}\Gamma(2/3)$ is treated strictly as a continuous heuristic rather than an asymptotic theorem.
+Third, **piecewise-linear convex geometry** on the $k = 1$ odd lattice breaks the CNF floor cleanly to $\Theta(a^{1/3}\log a)$ curvature-model intervals and $\Theta(a^{1/3})$ terminal blocks, yet hits its own wall set by the curvature of $y = a/x$. Moving below $a^{1/3}$ requires leaving both variable-disjoint logical decomposition and affine lattice approximations for higher-order analytic or algebraic structure (such as batched polynomial evaluation, lattices, or factor bases).
 
-## 8.3 Open Problems and Future Directions
+## 8.2 Limitations and Direct Extensions
 
-1. **Closing the universal multiplication DNNF gap ($\Omega(2^n)$ vs. $O(4^n)$):** Can alternative encodings (e.g., CRT/modular multiplication or Karatsuba/Toom-Cook decompositions) compile $M_n$ into strictly sub-$4^n$ d-DNNFs, or can the lower bound be tightened beyond $2^n$ (toward $4^n$)?
-2. **General-DNNF complexity of a single product bit ($\mathrm{MULT}_{n-1,n}$):** Our theorems bound the full graphs $M_n$ and $S_n$; proving an unconditional exponential general-DNNF lower bound for a single output bit (which would also imply $M_n$ via existential forgetting) remains open.
-3. **CDCL d-DNNF comparison on `hyperbola_box`:** Test whether modern CDCL compilers (`c2d`, `dsharp`, `D4`) break the $K - 1$ decision floor inside the feasible hyperbola strip at $n = 10\text{--}16$.
-4. **Algebraic / tensor-network `#SAT` vs. d-DNNF on $M_n$:** Quantify small-scale ($n = 2 \dots 5$) tensor-network contraction rank / treewidth on $M_n$ and compare against compiled d-DNNF size to measure the exact separation between *algebraic counting* and *logical compilation*.
+Each limitation of our controlled study points to a concrete next step:
+
+1. **From DPLL to CDCL d-DNNF compilers:** ModeNexus is a pure-Python DPLL compiler without conflict-driven clause learning (CDCL). While Theorems 1 and 2 hold for *every* DNNF regardless of how it is built, the empirical $K - 1$ decision floor in Section 6 is measured under DPLL propagation. Benchmarking CDCL-based d-DNNF compilers (`c2d`, `dsharp`, `D4`) on $n = 6$ universal $M_n$ and $n = 10\text{--}16$ `hyperbola_box` instances will test whether learned conflict clauses soften the interior factoring floor.
+2. **From $\Omega(2^n)$ versus $\Theta(4^n)$ toward closing the universal exponent gap:** Our unconditional wire lower bound for $M_n$ sits at $2^{n-3}$, while schoolbook Boolean and radix-$2^b$ FD compilation both scale as $\Theta(4^n)$. Testing alternative algebraic encodings—such as Chinese Remainder Theorem (CRT) or Karatsuba decompositions—and investigating whether the Sidon or rectangle lower bounds can be pushed past $2^n$ are direct next steps.
+3. **From the full relation $M_n$ to a single product bit ($\mathrm{MULT}_{n-1,n}$):** Both Theorem 1 and Theorem 2 exploit access to all $2n$ output bits of $Z$. Proving an unconditional exponential lower bound for a single output bit in unstructured, non-deterministic DNNF remains open (and, by linear-time forgetting, would also imply a lower bound for $M_n$).
+4. **From logical compilation to algebraic `#SAT` and tensor networks:** Our lower bounds constrain *materializing* a reusable decomposable circuit, not *computing* a single count. Measuring small-scale ($n = 2 \dots 5$) tensor-network contraction rank and treewidth on $M_n$ against compiled d-DNNF size will quantify the concrete gap between algebraic counting and logical compilation.
+5. **From Lean-verified recurrence to runtime code and curvature theory:** Our Lean 4 library (`lean/ArithmeticDdnnf/`, core Lean 4.36.0, zero external dependencies) machine-checks Theorems 1 and 2 for arbitrary-fan-in `MultiDAG`s, the range-comparator equivalences, and the Euclidean `floor_sum` exclusion algorithm (`FloorSum.lean`, `OddLattice.lean`). The remaining runtime gap is only the hand-written Python transcription of `floorSumSigned` in `floor_sum.py` (covered by property tests), and the terminal-block constant $2^{-1/3}\Gamma(2/3)$ remains a continuous heuristic rather than a worst-case or average-case theorem.

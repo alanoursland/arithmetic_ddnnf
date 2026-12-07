@@ -1,27 +1,20 @@
-# Section 6: Instance-Specific Factoring with Zero-Auxiliary Range Comparators
+<!-- P1 Section 6. Budget: approximately 0.90 pages. -->
 
-*(Draft sketch for Paper 01. Data source: `results/range_factoring.json`; Lean 4 proof: `lean/ArithmeticDdnnf/Comparators.lean`.)*
+# 6. Instance-Specific Factoring with Zero-Auxiliary Range Comparators
 
----
+If carry chains blind plain unit propagation to high-bit product bounds, a natural next question is whether explicit range constraints on the factors—such as symmetry breaking ($2 \le X \le \lfloor\sqrt{a}\rfloor$) or a coupled hyperbola box ($X \in [l, r]$ and $Y \in [\lceil a/r \rceil, \lfloor a/l \rfloor]$)—allow CNF propagation to prune inside the feasible search space. To test this cleanly without distorting the circuit with extra variables, we first construct exact zero-auxiliary range comparators.
 
 ## 6.1 Zero-Auxiliary, MSB-Arc-Consistent Range Comparators
 
-- **Goal:** Restrict a factoring query $XY = a$ to a symmetry-breaking range ($2 \le X \le \lfloor\sqrt{a}\rfloor$), an $X$-window ($X \in [l, r]$), or a coupled hyperbola box ($X \in [l, r] \land Y \in [\lceil a/r \rceil, \lfloor a/l \rfloor]$) without adding auxiliary variables that break parsimony or inflate circuit size.
-- **Prefix-implication encoding:** For an $n$-bit unsigned integer $X = (x_{n-1}, \dots, x_0)$ and constant $C = (c_{n-1}, \dots, c_0)$:
-  - *$X \le C$:* For each bit position $i < n$ with $c_i = 0$, emit the single clause
-    $$\neg x_i \;\lor\; \bigvee_{j > i,\; c_j = 1} \neg x_j,$$
-    i.e., if every higher bit $j > i$ with $c_j = 1$ has $x_j = 1$, then $x_i$ must be $0$.
-  - *$X \ge C$:* Symmetrically, for each $i < n$ with $c_i = 1$, emit
-    $$x_i \;\lor\; \bigvee_{j > i,\; c_j = 0} x_j.$$
-- **Properties (mechanized in Lean 4, `Comparators.lean`):**
-  1. **Zero auxiliaries & 100% parsimonious:** Adds at most $n$ clauses per bound and zero new variables.
-  2. **Exact equivalence:** `le_clauses_iff` and `ge_clauses_iff` prove exact semantic equivalence to $X \le C$ and $X \ge C$ for all $n$-bit unsigned integers.
-  3. **MSB-arc consistency:** As soon as all higher $1$-bits of $C$ (for $\le C$) or $0$-bits of $C$ (for $\ge C$) are forced to match $C$, unit propagation immediately forces all constrained lower bits—no carry-chain delay.
+Let $X = (x_{n-1}, \dots, x_0)$ be an $n$-bit unsigned integer and $C = (c_{n-1}, \dots, c_0)$ a constant bound. Rather than building a ripple-borrow comparator with auxiliary wires, we encode $X \le C$ using at most $n$ direct prefix-implication clauses: for each bit position $i < n$ where $c_i = 0$, emit the single clause
+$$\neg x_i \;\lor\; \bigvee_{j > i,\; c_j = 1} \neg x_j.$$
+In plain terms, if every higher $1$-bit of $C$ above position $i$ is also set to $1$ in $X$, then $x_i$ cannot be $1$ without pushing $X$ strictly above $C$. Symmetrically, for $X \ge C$, each bit position $i < n$ where $c_i = 1$ emits the single clause $x_i \lor \bigvee_{j > i,\, c_j = 0} x_j$.
+
+This encoding adds zero auxiliary variables, preserves parsimony identically, and is MSB-arc-consistent: as soon as the higher $1$-bits of $C$ (for $\le C$) or $0$-bits of $C$ (for $\ge C$) are forced to match $C$, unit propagation immediately pins every constrained lower bit without waiting on a carry chain. Both equivalences (`le_clauses_iff` and `ge_clauses_iff`) are machine-checked for all bit widths $n$ in `lean/ArithmeticDdnnf/Comparators.lean`.
 
 ## 6.2 Empirical Results at $n = 10$ and $n = 12$
 
-- **Instances:** Balanced odd semiprimes $n = 10$ ($613 \times 827 = 506{,}951$) and $n = 12$ ($2{,}311 \times 3{,}529 = 8{,}155{,}519$).
-- **Table 3 Preview (`results/range_factoring.json`):**
+We benchmark two balanced odd semiprimes—$n = 10$ ($613 \times 827 = 506{,}951$) and $n = 12$ ($2{,}311 \times 3{,}529 = 8{,}155{,}519$)—across four regimes: unconstrained factoring, symmetry breaking (`sym_break_X`), an $X$-window (`x_window`), and a coupled `hyperbola_box` (`results/range_factoring.json`). We also compare `interleaved_lsb` against hybrid orders `msb_pref_k` that branch on the top $k$ bits of $X$ (or both $X$ and $Y$ in `msb_pref_3_xy`) before switching to LSB-first Hensel lifting.
 
 | $n$ | Regime | Order | `oddX` | Time | Decisions | `dec / oddX` |
 |---:|---|---|---:|---:|---:|---:|
@@ -38,9 +31,10 @@
 | 12 | `hyperbola_box` ($X \in [1799, 2823], Y \in [2889, 4095]$) | `msb_pref_3` | 513 | **7.72s** | 512 | 0.998 |
 | 12 | `hyperbola_box` | `msb_pref_3_xy` | 513 | 9.78s | 940 | 1.832 |
 
-## 6.3 Diagnosis: Quadrant Pruning vs. the Exact $K - 1$ Interior Floor
+## 6.3 Macro-Quadrant Pruning Versus the Exact $K - 1$ Interior Floor
 
-1. **Macro-scale quadrant pruning works (`sym_break_X` + `msb_pref_2`):** Branching on the top 2 bits of $X$ first drops `dec / oddX` from `0.84` to **`0.63–0.64`** (`1,714 -> 915` decisions at $n = 12$) because BCP immediately refutes the $X < 2^{n-2}$ underflow quadrant where $XY$ cannot reach $a$ for any $n$-bit $Y$.
-2. **Exact $K - 1$ binary-tree floor inside the feasible hyperbola strip:** Once $X$ is localized to a feasible window (`x_window` or coupled `hyperbola_box`), `dec / oddX` locks onto **`0.982–0.998`** (`512` decisions for `513` odd candidates at $n = 12$)—literally a complete binary search tree with **zero interior pruning**. Adding the coupled $Y$-range cuts wall-clock time $2.3\times$ vs. unconstrained (`17.74s -> 7.72s`) by pinning $y_{n-1} = 1$ and simplifying residual clauses, but cannot reduce the decision count below $K - 1$.
-3. **Why branching on $Y$ MSBs hurts (`msb_pref_3_xy`):** Nearly doubles decisions (`512 -> 940`) because fixing high bits of $Y$ fights Hensel lifting's deterministic bottom-up deduction $Y \equiv a X^{-1} \pmod{2^k}$.
-4. **Transition to Section 7:** Breaking the $\Theta(a^{1/2})$ / $K - 1$ floor inside the hyperbola strip requires global reasoning about the *curvature* of $y = a/x$ across blocks of odd candidates—something local bit-level propagation cannot express, but exact integer lattice-point counting (`floor_sum`) computes in $O(\log a)$ time per block.
+Table 3 isolates exactly where plain CNF unit propagation succeeds and where it hits a hard wall. First, on `sym_break_X`, branching on the top two bits of $X$ first (`msb_pref_2`) cuts `dec / oddX` from `0.84` down to `0.63–0.64` (`1,714` down to `915` decisions at $n = 12$). In the quadrant $X < 2^{n-2}$, the product $XY$ cannot reach $a$ for any $n$-bit $Y$, and unit propagation refutes that quadrant immediately.
+
+Second, once $X$ is narrowed to a feasible window (`x_window` or `hyperbola_box`), the decision ratio locks onto **`0.982–0.998`** (`512` decisions for `513` odd candidates at $n = 12$). A binary tree with $K$ leaves has exactly $K - 1$ internal decisions: plain CNF propagation performs **zero interior pruning** inside the feasible hyperbola strip. Adding the coupled $Y$-range cuts wall-clock time by `30%–37%` (`11.06s` down to `7.72s` at $n = 12$, `2.3×` faster than unconstrained) because pinning $y_{n-1} = 1$ simplifies residual clauses, yet it cannot push decisions below $K - 1$.
+
+Third, branching on the top bits of *both* $X$ and $Y$ (`msb_pref_3_xy`) nearly doubles decisions (`512` up to `940`). Fixing high bits of $Y$ fights Hensel lifting's bottom-up deduction $Y \equiv a X^{-1} \pmod{2^k}$, creating conflicts that are only detected after descending the tree. Moving below the $K - 1$ ($\Theta(a^{1/2})$) floor inside a feasible window therefore requires reasoning across *blocks* of odd candidates along the curve $y = a/x$—the subject of Section 7.

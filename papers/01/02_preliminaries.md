@@ -1,39 +1,35 @@
-# Section 2: Preliminaries and Experimental Methodology
+<!-- P1 Section 2. Budget: approximately 0.85 pages. -->
 
-*(Draft sketch for Paper 01.)*
+# 2. Preliminaries and Experimental Methodology
 
----
+## 2.1 DNNF Circuits, Existential Projection, and Size Conventions
 
-## 2.1 DNNF, d-DNNF, Smoothness, and Size Conventions
+A *negation normal form* (NNF) circuit $C$ over a set of Boolean variables $V$ is a rooted directed acyclic graph whose leaves are constants ($\top, \bot$) or literals ($v, \neg v$) and whose internal nodes are $\land$- or $\lor$-gates. For each gate $g$, let $\mathrm{Var}(C_g) \subseteq V$ denote the set of variables appearing in the subcircuit rooted at $g$. A circuit $C$ is *decomposable* (DNNF) if, at every $\land$-gate, the variable scopes $\mathrm{Var}(C_{g_1}), \dots, \mathrm{Var}(C_{g_r})$ of its children are pairwise disjoint [cite:darwiche2001dnnf]. It is *deterministic* (d-DNNF) if, at every $\lor$-gate, no assignment satisfies more than one child.
 
-- **NNF and DNNF:** A negation normal form (NNF) circuit $C$ over variables $V$ is a rooted DAG whose leaves are constants ($\top, \bot$) or literals ($v, \neg v$) and whose internal nodes are $\land$- or $\lor$-gates. $C$ is *decomposable* (DNNF) if for every $\land$-gate, the variable scopes $\mathrm{Var}(C_i)$ of its children are pairwise disjoint. It is *deterministic* (d-DNNF) if for every $\lor$-gate, the models of its children are pairwise disjoint.
-- **Existential projection:** A circuit $C$ over $V \sqcup W$ *represents* a relation $f$ over $V$ with auxiliaries $W$ if $\exists W.\, C \equiv f$.
-- **Size conventions (critical for lower bounds):**
-  - **Wire / edge size $|E(C)|$:** total number of incoming edges across all gates.
-  - **Unbounded-fan-in node size $|V(C)|$:** total number of gates. For simple DAGs without parallel wires, $|E(C)| \le |V(C)|^2$, so any wire bound $|E(C)| \ge B$ automatically implies $|V(C)| \ge \sqrt{B}$.
-  - **Bounded-fan-in (binary) node size:** binarizing an arbitrary-fan-in DNNF increases node count to at most $2|E(C)|$ while preserving decomposability and semantics.
-- **Smoothness:** A DNNF is *smooth* if all children of every $\lor$-gate share the exact same variable scope. Classical rectangle-cover proofs globally smooth the circuit at a $O(n)$ size blowup; in Section 3 we show how *trace-local smoothness* on essential coordinates eliminates that factor completely.
+Practical arithmetic encodings almost always introduce auxiliary variables $W$ (such as ripple-carry bits or partial-product wires). We say that a circuit $C$ over $V \sqcup W$ *represents* a Boolean relation $f$ over $V$ if its existential projection $\exists W.\, C$ is logically equivalent to $f$. Because existential forgetting of any variable in a DNNF can be carried out by replacing both of its literals with $\top$ without breaking decomposability or adding wires [cite:darwiche2001dnnf, cite:darwiche2002map], lower bounds on wire size transfer cleanly across arbitrary auxiliary encodings.
 
-## 2.2 Arithmetic Relations and Parsimonious Encodings
+When stating circuit lower bounds, the size metric matters. Throughout this paper we measure circuit size by **wire (edge) count** $|E(C)|$, the total number of incoming wires across all gates. For simple DAGs without parallel wires, $|E(C)| \le |V(C)|^2$, so any wire lower bound $|E(C)| \ge B$ automatically implies an unbounded-fan-in node lower bound $|V(C)| \ge \sqrt{B}$. Conversely, binarizing an arbitrary-fan-in DNNF (replacing each $k$-ary gate with $k - 1$ binary gates after restricting to reachable nodes) yields a binary DNNF $D$ with $|V(D)| \le 2|E(C)|$. Finally, a DNNF is *smooth* if all children of every $\lor$-gate share the exact same variable scope. Global smoothing can inflate circuit size by a factor of $O(|V|)$ [cite:darwiche2001dnnf, cite:shih2019smoothing]; in Section 3 we avoid that overhead entirely.
 
-- **Target relations:**
-  - *Addition ($A_n$):* $X + Y = Z$ with $X, Y \in \{0, \dots, 2^n - 1\}$ and $Z \in \{0, \dots, 2^{n+1} - 1\}$ ($2^{2n}$ models).
-  - *Multiplication ($M_n$):* $XY = Z$ with $X, Y \in \{0, \dots, 2^n - 1\}$ and $Z \in \{0, \dots, 2^{2n} - 1\}$ ($4^n$ models).
-  - *Squaring ($S_n$):* $X^2 = Z$ with $X \in \{0, \dots, 2^n - 1\}$ and $Z \in \{0, \dots, 2^{2n} - 1\}$ ($2^n$ models).
-- **Parsimony requirement:** When compiling CNF with Tseitin / carry auxiliaries $W$, exact model counting over $(X, Y, Z)$ is valid if and only if every satisfying assignment to $(X, Y, Z)$ extends to a **unique** assignment to $W$. Our ripple-carry adder, schoolbook multiplier, radix-$2^b$ FD multiplier, and zero-auxiliary range comparators are all strictly parsimonious (verified by exhaustive brute-force comparison at small $n$).
-- **Exact arbitrary-precision counting:** Standard weighted model counters often evaluate d-DNNFs in IEEE-754 floating point, which loses precision above $2^{53}$. All counts in this study use exact arbitrary-precision Python `int` evaluation (`exact_conditioned_count` and `exact_fd_conditioned_count`) in $O(|C|)$ arithmetic operations.
+## 2.2 Arithmetic Relations, Parsimony, and Exact Integer Counting
 
-## 2.3 Three Distinct Experimental Workloads
+We study three unsigned $n$-bit integer relations:
 
-To avoid conflating representation hardness with instance-specific search, every benchmark is explicitly tagged with one of three workloads:
-1. **Universal compilation ($XY = Z$):** Compile the entire relation with all $2n$ output bits free. Measures circuit size and structural sharing directly.
-2. **Partially conditioned compilation ($Z_S = a_S$):** Fix $k \in \{0, \dots, 2n\}$ output bits of a balanced odd semiprime $a = pq$ under three schedules (`lsb_first`, `msb_first`, `two_sided`). Separates representation size from search/propagation difficulty.
-3. **Instance-specific factoring ($XY = a$ with range bounds):** Fix all $2n$ bits of $Z = a$, optionally add symmetry breaking ($2 \le X \le \lfloor\sqrt{a}\rfloor$), an $X$-window, or a coupled hyperbola box ($X \in [l, r] \land Y \in [\lceil a/r \rceil, \lfloor a/l \rfloor]$).
+- **Addition ($A_n$):** $X + Y = Z$ over $X, Y \in \{0, \dots, 2^n - 1\}$ and $Z \in \{0, \dots, 2^{n+1} - 1\}$ ($4^n$ models, $3n + 1$ variables).
+- **Multiplication ($M_n$):** $XY = Z$ over $X, Y \in \{0, \dots, 2^n - 1\}$ and $Z \in \{0, \dots, 2^{2n} - 1\}$ ($4^n$ models, $4n$ variables).
+- **Squaring ($S_n$):** $X^2 = Z$ over $X \in \{0, \dots, 2^n - 1\}$ and $Z \in \{0, \dots, 2^{2n} - 1\}$ ($2^n$ models, $3n$ variables).
 
-## 2.4 Compilation Platform and Reproducibility
+In a compiled d-DNNF over $V \sqcup W$, exact model counting over $(X, Y, Z)$ matches model counting over the full circuit if and only if the encoding is *parsimonious*: every valid $(X, Y, Z)$ triple extends to a unique assignment of the auxiliary variables $W$. Our ripple-carry adder, schoolbook multiplier, radix-$2^b$ finite-domain multiplier, and zero-auxiliary range comparators are all strictly parsimonious, verified by exhaustive brute-force comparison at small widths. Because IEEE-754 double-precision floating point loses integer exactness above $2^{53}$, all model counts in our experiments are evaluated using exact arbitrary-precision Python integers (`exact_conditioned_count` and `exact_fd_conditioned_count`) in $O(|C|)$ arithmetic operations.
 
-- **ModeNexus:** All Boolean (`compile_cnf`) and native finite-domain (`compile_fd`) experiments run on ModeNexus (`0.2.0` baseline and an updated build with signed-CNF domain-narrowing BCP + bitmask/indexed FD compilation; exact before/after snapshots archived in `results/*_0.2.0.json`).
-- **Budget discipline:** Every run uses cooperative `CompileControl` time/decision budgets; timeouts are recorded explicitly as data rather than omitted.
-- **Verification stack:**
-  - Python unit & property tests (`pytest`, 34/34 passing) check parsimony, comparator equivalence, exact counting, and `floor_sum` against brute force.
-  - Lean 4.36.0 (`lean/ArithmeticDdnnf/`, zero Mathlib, `lake build` in ~3.6s) machine-checks the core binary-DNNF lower bounds, range-comparator soundness/completeness, and odd-lattice exclusion soundness.
+## 2.3 Three Experimental Workloads
+
+Representation hardness and search difficulty are easy to conflate if all experiments fix a single target number $a$. To keep them separate, every experiment in Sections 4–7 targets one of three workloads:
+
+1. **Universal compilation ($XY = Z$):** All $2n$ output bits remain free. This measures circuit size, edge sharing, and variable-ordering effects directly.
+2. **Partially conditioned compilation ($Z_S = a_S$):** We fix $k \in \{0, \dots, 2n\}$ output bits of a balanced odd semiprime $a = pq$ under three schedules—least-significant bits first (`lsb_first`), most-significant bits first (`msb_first`), and alternating both ends (`two_sided`). Comparing schedules at the same $k$ separates circuit size from propagation difficulty.
+3. **Instance-specific factoring ($XY = a$ with range bounds):** All $2n$ bits of $Z = a$ are fixed, optionally paired with symmetry breaking ($2 \le X \le \lfloor\sqrt{a}\rfloor$), an $X$-window ($X \in [l, r]$), or a coupled hyperbola box ($X \in [l, r] \land Y \in [\lceil a/r \rceil, \lfloor a/l \rfloor]$).
+
+## 2.4 Compilation Platform and Verification Stack
+
+All Boolean (`compile_cnf`) and native finite-domain (`compile_fd`) compilation experiments run in ModeNexus, a pure-Python top-down DPLL d-DNNF compiler with component caching. To isolate the effect of multi-valued unit propagation, we archive results from the `0.2.0` baseline (singleton-only FD propagation) alongside an updated ModeNexus build implementing signed-CNF domain-narrowing BCP and variable-indexed clause bitmasks. Every run uses cooperative time and decision budgets (`CompileControl`); timeouts are recorded explicitly as data rather than omitted.
+
+Every theoretical claim and encoding invariant is backed by automated verification. A `pytest` suite (34 tests) checks parsimony, comparator equivalence, exact counting, and `floor_sum` against brute-force enumeration. Separately, a self-contained Lean 4.36.0 library (`lean/ArithmeticDdnnf/`, zero external dependencies, building in under 10 seconds with only the standard axioms `propext`, `Classical.choice`, and `Quot.sound`) machine-checks all wire lower bounds in Section 3, the range-comparator equivalences in Section 6, and the Euclidean `floor_sum` exclusion soundness in Section 7.
