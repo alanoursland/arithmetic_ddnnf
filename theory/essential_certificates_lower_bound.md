@@ -1,6 +1,6 @@
 # Removing Smoothing Through Essential Operand Certificates
 
-**Status:** Independent proof proposal audited for mathematical soundness (see also [multiplication_lower_bound.md](multiplication_lower_bound.md), preserved intact for comparison). The core binary-DNNF lower bounds, rectangle bounds, and trace-local smoothness lemmas are machine-checked in Lean 4 ([lean/ArithmeticDdnnf/LowerBound.lean](../lean/ArithmeticDdnnf/LowerBound.lean)); the arbitrary-fan-in binarization step ($|V(D)| \le 2|E(C)|$) and literature novelty audit remain outside Lean.
+**Status:** Independent proof proposal audited for mathematical soundness (see also [multiplication_lower_bound.md](multiplication_lower_bound.md), preserved intact for comparison). End-to-end machine-checked in core Lean 4 (zero external dependencies) for arbitrary-fan-in DNNF wire size in [lean/ArithmeticDdnnf/MultiDAG.lean](../lean/ArithmeticDdnnf/MultiDAG.lean) (`multiplication_multidag_lower_bound` and `squaring_multidag_lower_bound`); literature novelty audit remains pending.
 
 ## Result
 
