@@ -6,7 +6,7 @@ To allow independent inspection of the mechanized claims without reading 7,021 l
 
 ## A.1 Module Summary
 
-**Table A.1.** Summary of the self-contained Lean 4.36.0 formalization (`7,021` lines total, zero external dependencies).
+**Table A.1.** Summary of the self-contained Lean 4.36.0 formalization (7,021 lines total, zero external dependencies).
 
 | Module | Lines | Paper Section | Mechanized Content |
 |---|---:|---|---|

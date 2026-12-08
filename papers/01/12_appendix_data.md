@@ -22,7 +22,7 @@ Table B.1 reports exhaustive enumeration over every operand-balanced variable pa
 
 ## B.2 Partial Output Conditioning at $n = 6$ and $n = 8$ (Sections 5.1–5.2)
 
-Complementing the $n = 7$ sweep in Table 4, Table B.2 reports partial output conditioning at $n = 6$ ($Z = 2{,}183 = 37 \times 59$) and $n = 8$ ($Z = 29{,}999 = 131 \times 229$) under interleaved LSB-to-MSB operand ordering and a 10s compile budget. At $k = n$, LSB-first conditioning yields exactly $2^{n-1}$ models in $2^{n-1} - 1$ decisions (`32 / 31` at $n = 6$; `128 / 127` at $n = 8$), whereas two-sided conditioning tracks $2^{n-1}\ln(2^{2n}/A_{\text{mid}})$ (`16` vs. `18.4` predicted at $n = 6$; `96` vs. `97.0` predicted at $n = 8$).
+Complementing the $n = 7$ sweep in Table 4, Table B.2 reports partial output conditioning at $n = 6$ ($Z = 2{,}183 = 37 \times 59$) and $n = 8$ ($Z = 29{,}999 = 131 \times 229$) under interleaved LSB-to-MSB operand ordering and a 10 s compile budget. At $k = n$, LSB-first conditioning yields exactly $2^{n-1}$ models in $2^{n-1} - 1$ decisions (32 / 31 at $n = 6$; 128 / 127 at $n = 8$), whereas two-sided conditioning tracks $2^{n-1}\ln(2^{2n}/A_{\text{mid}})$ (16 vs. 18.4 predicted at $n = 6$; 96 vs. 97.0 predicted at $n = 8$).
 
 **Table B.2.** Partial output conditioning at $n = 6$ ($Z = 2{,}183$) and $n = 8$ ($Z = 29{,}999$) under interleaved LSB-to-MSB ordering (10s budget; *timeout* indicates `status = budget_exceeded` at 10s, with decisions completed before timeout shown in parentheses).
 
@@ -85,11 +85,11 @@ Table B.4 compares singleton-only FD propagation (`Singleton-FD BCP`) against si
 
 ## B.5 Unguarded `floor_sum` Scaling and Curvature-Constant Sensitivity Audit (Sections 7.4–7.5)
 
-Table B.5a reports the unguarded $k = 1$ `floor_sum` sweep ($L = 4$, curvature skip disabled $C = 0$) from 16 to 44 product bits, showing linear growth of `tested / a^(1/3)` in $\log a$ (`+0.67` to `+0.73` per `+4` product bits). Table B.5b reports the 48-bit leaf-cutoff sensitivity sweep across three prime-ratio families ($65{:}85$ with $a = 10{,}905{,}241 \times 14{,}260{,}643$, $57{:}91$ with $a = 9{,}563{,}017 \times 15{,}267{,}271$, and $73{:}97$ with $a = 12{,}247{,}369 \times 16{,}273{,}919$, all at $C = 8$) alongside the 44-bit and 56-bit curvature-skip controls ($C = 8$ vs. $C = 0$ at $L = 24$).
+Table B.5a reports the unguarded $k = 1$ `floor_sum` sweep ($L = 4$, curvature skip disabled $C = 0$) from 16 to 44 product bits, showing linear growth of $\text{tested} / a^{1/3}$ in $\log a$ ($+0.67$ to $+0.73$ per $+4$ product bits). Table B.5b reports the 48-bit leaf-cutoff sensitivity sweep across three prime-ratio families ($65{:}85$ with $a = 10{,}905{,}241 \times 14{,}260{,}643$, $57{:}91$ with $a = 9{,}563{,}017 \times 15{,}267{,}271$, and $73{:}97$ with $a = 12{,}247{,}369 \times 16{,}273{,}919$, all at $C = 8$) alongside the 44-bit and 56-bit curvature-skip controls ($C = 8$ vs. $C = 0$ at $L = 24$).
 
 **Table B.5a.** Unguarded $k = 1$ `floor_sum` scaling across 16–44 product bits ($L = 4, C = 0$).
 
-| Product Bits | Semiprime $p \times q$ | Odd Candidates | Tested ($T$) | Pruned ($P$) | Direct Checks | `tested / a^(1/3)` | Time |
+| Product Bits | Semiprime $p \times q$ | Odd Candidates | Tested ($T$) | Pruned ($P$) | Direct Checks | $\text{tested} / a^{1/3}$ | Time |
 |---:|---|---:|---:|---:|---:|---:|---:|
 | 16 | $167 \times 223$ | 95 | 31 | 3 | 78 | 0.928 | 0.14 ms |
 | 20 | $673 \times 877$ | 383 | 123 | 22 | 240 | 1.466 | 0.58 ms |
