@@ -10,11 +10,13 @@ Let $X = (x_{n-1}, \dots, x_0)$ be an $n$-bit unsigned integer and $C = (c_{n-1}
 $$\neg x_i \;\lor\; \bigvee_{j > i,\; c_j = 1} \neg x_j.$$
 In plain terms, if every higher $1$-bit of $C$ above position $i$ is also set to $1$ in $X$, then $x_i$ cannot be $1$ without pushing $X$ strictly above $C$. Symmetrically, for $X \ge C$, each bit position $i < n$ where $c_i = 1$ emits the single clause $x_i \lor \bigvee_{j > i,\, c_j = 0} x_j$.
 
-This encoding adds zero auxiliary variables, preserves parsimony identically, and is MSB-arc-consistent: as soon as the higher $1$-bits of $C$ (for $\le C$) or $0$-bits of $C$ (for $\ge C$) are forced to match $C$, unit propagation immediately pins every constrained lower bit without waiting on a carry chain. Both equivalences (`le_clauses_iff` and `ge_clauses_iff`) are machine-checked for all bit widths $n$ in `lean/ArithmeticDdnnf/Comparators.lean`.
+This encoding adds zero auxiliary variables, preserves parsimony identically, and is MSB-arc-consistent: as soon as the higher $1$-bits of $C$ (for $\le C$) or $0$-bits of $C$ (for $\ge C$) are forced to match $C$, unit propagation immediately pins every constrained lower bit without waiting on a carry chain. Both equivalences are machine-checked for all bit widths $n$ in Lean 4 (Appendix A).
 
 ## 6.2 Empirical Results at $n = 10$ and $n = 12$
 
-We benchmark two balanced odd semiprimes—$n = 10$ ($613 \times 827 = 506{,}951$) and $n = 12$ ($2{,}311 \times 3{,}529 = 8{,}155{,}519$)—across four regimes: unconstrained factoring, symmetry breaking (`sym_break_X`), an $X$-window (`x_window`), and a coupled `hyperbola_box` (`results/range_factoring.json`). We also compare `interleaved_lsb` against hybrid orders `msb_pref_k` that branch on the top $k$ bits of $X$ (or both $X$ and $Y$ in `msb_pref_3_xy`) before switching to LSB-first Hensel lifting.
+We benchmark two balanced odd semiprimes—$n = 10$ ($613 \times 827 = 506{,}951$) and $n = 12$ ($2{,}311 \times 3{,}529 = 8{,}155{,}519$)—across four regimes (Table 5): unconstrained factoring, symmetry breaking (`sym_break_X`), an $X$-window (`x_window`), and a coupled `hyperbola_box`. We also compare interleaved LSB-first ordering (`interleaved_lsb`) against hybrid orders `msb_pref_k` that branch on the top $k$ bits of $X$ (or both $X$ and $Y$ in `msb_pref_3_xy`) before switching to LSB-first Hensel lifting.
+
+**Table 5.** Instance-specific CNF factoring at $n = 10$ ($506{,}951$) and $n = 12$ ($8{,}155{,}519$) with zero-auxiliary range comparators.
 
 | $n$ | Regime | Order | `oddX` | Time | Decisions | `dec / oddX` |
 |---:|---|---|---:|---:|---:|---:|
@@ -33,7 +35,7 @@ We benchmark two balanced odd semiprimes—$n = 10$ ($613 \times 827 = 506{,}951
 
 ## 6.3 Macro-Quadrant Pruning Versus the Exact $K - 1$ Interior Floor
 
-Table 3 isolates exactly where plain CNF unit propagation succeeds and where it hits a hard wall. First, on `sym_break_X`, branching on the top two bits of $X$ first (`msb_pref_2`) cuts `dec / oddX` from `0.84` down to `0.63–0.64` (`1,714` down to `915` decisions at $n = 12$). In the quadrant $X < 2^{n-2}$, the product $XY$ cannot reach $a$ for any $n$-bit $Y$, and unit propagation refutes that quadrant immediately.
+Table 5 isolates exactly where plain CNF unit propagation succeeds and where it hits a hard wall. First, on `sym_break_X`, branching on the top two bits of $X$ first (`msb_pref_2`) cuts `dec / oddX` from `0.84` down to `0.63–0.64` (`1,714` down to `915` decisions at $n = 12$). In the quadrant $X < 2^{n-2}$, the product $XY$ cannot reach $a$ for any $n$-bit $Y$, and unit propagation refutes that quadrant immediately.
 
 Second, once $X$ is narrowed to a feasible window (`x_window` or `hyperbola_box`), the decision ratio locks onto **`0.982–0.998`** (`512` decisions for `513` odd candidates at $n = 12$). A binary tree with $K$ leaves has exactly $K - 1$ internal decisions: plain CNF propagation performs **zero interior pruning** inside the feasible hyperbola strip. Adding the coupled $Y$-range cuts wall-clock time by `30%–37%` (`11.06s` down to `7.72s` at $n = 12$, `2.3×` faster than unconstrained) because pinning $y_{n-1} = 1$ simplifies residual clauses, yet it cannot push decisions below $K - 1$.
 

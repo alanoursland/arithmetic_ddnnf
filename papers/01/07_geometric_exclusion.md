@@ -2,7 +2,7 @@
 
 # 7. Breaking the CNF Floor: Certified Convex Geometry on the $k = 1$ Odd Lattice
 
-Inside any feasible hyperbola window, local bit-level propagation visits every odd candidate $X \in [l, r]$ because it cannot see that the smooth curve $y = a/x$ passes between integer lattice points across an entire block. In this section we replace local propagation with an exact integer lattice-point filter (`src/arithmetic_ddnnf/geometry/floor_sum.py`), derive the Hensel-depth cost model showing why $k = 1$ (odd candidates only) is optimal within this family, and measure its scaling up to 56-bit semiprimes alongside a controlled audit of the curvature constant.
+Inside any feasible hyperbola window, local bit-level propagation visits every odd candidate $X \in [l, r]$ because it cannot see that the smooth curve $y = a/x$ passes between integer lattice points across an entire block. In this section we replace local propagation with an exact integer lattice-point filter, derive the Hensel-depth cost model showing why $k = 1$ (odd candidates only) is optimal within this family, and measure its scaling up to 56-bit semiprimes alongside a controlled audit of the curvature constant.
 
 ## 7.1 Hensel-Depth Cost Model and Wheel Optimality
 
@@ -22,9 +22,9 @@ Because $f$ and $g$ are convex, on any block $t \in [t_0, t_1]$ with $d = 2t + 1
 $$a(d - d_0)(d_1 - d) \ge 0 \qquad \text{and} \qquad (a - 2)(d - d_m)^2 \ge 0.$$
 Summing over $t \in [t_0, t_1]$ yields the certified upper bound
 $$B(t_0, t_1) = \sum_{t=t_0}^{t_1} \lfloor U(t) \rfloor - \sum_{t=t_0}^{t_1} \lfloor L(t) \rfloor \;\ge\; \sum_{t=t_0}^{t_1} \mathbf{1}_{(2t+1) \mid a} \;\ge\; 0.$$
-Each affine sum is evaluated in $O(\log a)$ exact integer operations using the Euclidean `floor_sum` recursion. Soundness and efficiency are strictly separated: a block is pruned *only* when $B(t_0, t_1) = 0$, and a divisor is claimed *only* at a leaf via `a % d == 0`. Efficiency heuristics—such as a curvature skip guard ($a w^3 > C\,d_m^3$) that bisects steep blocks without calling `floor_sum`, or a leaf cutoff $L$ below which we check `a % d` directly—can never cause a missed divisor or false positive.
+Each affine sum is evaluated in $O(\log a)$ exact integer operations using the Euclidean `floor_sum` recursion. Soundness and efficiency are strictly separated: a block is pruned *only* when $B(t_0, t_1) = 0$, and a divisor is claimed *only* at a leaf via exact trial division ($d \mid a$). Efficiency heuristics—such as a curvature skip guard ($a w^3 > C\,d_m^3$) that bisects steep blocks without calling `floor_sum`, or a leaf cutoff $L$ below which we test $d \mid a$ directly—can never cause a missed divisor or false positive.
 
-Both halves of this soundness argument are machine-checked end-to-end in core Lean 4: `OddLattice.lean` verifies `odd_divisor_indicator`, `secant_upper_bound`, `tangent_lower_bound`, and `certified_exclusion_sound`, while `FloorSum.lean` proves via finite-grid double counting and lattice reflection that the $O(\log m)$ Euclidean recursion (`floorSumNat` / `floorSumSigned`) equals the exact linear floor sum (`certifiedOddDivisorUpperBound_sound`).
+Both halves of this soundness argument are machine-checked end-to-end in core Lean 4 (Appendix A): the parity-rescued odd-divisor indicator, the integer-cross-multiplied secant and midpoint-tangent inequalities, and the equivalence between the $O(\log m)$ Euclidean recursion and the exact linear floor sum via finite-grid double counting and lattice reflection.
 
 ## 7.3 Geometric Parallel and Relation to Prior Work
 
@@ -34,9 +34,20 @@ Every mathematical ingredient here is classical: $O(\log a)$ Euclidean `floor_su
 
 ## 7.4 CNF Comparison, Asymptotic Scaling, and Pure-Python Tuning
 
-**Direct comparison against CNF (`results/geometry_vs_cnf_factoring.json`).** On the $n = 12$ `x_window = [1799, 2823]` benchmark (`513` odd candidates), CNF `hyperbola_box` (`msb_pref_3`) takes `512` decisions (`0.998 × oddX`) in `7,720 ms`. On the exact same window, $k = 1$ `floor_sum` exclusion tests `107` intervals and performs `72` direct modulo checks (`179` total operations, `0.349 × oddX`) in `0.51 ms`—a `15,000×` speedup against the CNF baseline.
+**Direct comparison against CNF.** On the $n = 12$ window $X \in [1799, 2823]$ (`513` odd candidates; Table 5), CNF `hyperbola_box` (`msb_pref_3`) takes `512` decisions (`0.998 × oddX`) in `7,720 ms`. On the exact same window, $k = 1$ `floor_sum` exclusion tests `107` intervals and performs `72` direct divisibility checks (`179` total operations, `0.349 × oddX`) in `0.51 ms`—a `15,000×` wall-clock speedup (`2.86×` fewer search operations and `7.1×` fewer candidate checks) against the CNF baseline.
 
-**Scaling from 16-bit to 56-bit balanced semiprimes (`results/geometry_scaling_optimized.json`).** Across 16–44 product bits under the unguarded baseline (`base_L4_C0`), `tested / a^(1/3)` grows linearly in $\log a$ by `+0.67` to `+0.73` per `+4` product bits (`0.93 -> 1.47 -> 2.08 -> 2.75 -> 3.43 -> 4.13 -> 4.86 -> 5.59`), matching $\Theta(a^{1/3}\log a)$. Across 36–56 product bits under `opt_L24_C8`, `tested / a^(1/3)` grows linearly at `+0.43` to `+0.56` per `+4` bits, direct checks grow by `2.523×` per `+4` bits (matching $2^{4/3} = 2.520\times$), and the unexcluded fraction `direct / oddX` drops by `1.58×` per `+4` bits (`0.762 -> 0.525 -> 0.343 -> 0.217 -> 0.138 -> 0.087`), tracking the $2^{2/3} = 1.587\times$ ($1 - O(a^{-1/6})$) exclusion asymptote.
+**Scaling from 16-bit to 56-bit balanced semiprimes.** Across 16–44 product bits under an unguarded baseline ($L = 4$, curvature skip disabled $C = 0$; Appendix B, Table B.5), `tested / a^(1/3)` grows linearly in $\log a$ by `+0.67` to `+0.73` per `+4` product bits (`0.93 -> 1.47 -> 2.08 -> 2.75 -> 3.43 -> 4.13 -> 4.86 -> 5.59`), matching $\Theta(a^{1/3}\log a)$. Table 6 reports the guarded sweep ($L = 24, C = 8$) across 36–56 product bits: `tested / a^(1/3)` grows linearly at `+0.43` to `+0.57` per `+4` bits, direct checks grow by `2.523×` per `+4` bits (matching $2^{4/3} = 2.520\times$), and the unexcluded fraction `direct / oddX` drops by `1.58×` per `+4` bits (`0.762 -> 0.525 -> 0.343 -> 0.217 -> 0.138 -> 0.087`), tracking the $2^{2/3} = 1.587\times$ ($1 - O(a^{-1/6})$) exclusion asymptote.
+
+**Table 6.** Scaling of certified $k = 1$ odd-lattice `floor_sum` divisor exclusion across 36–56-bit balanced semiprimes ($L = 24, C = 8$; full search without early stopping).
+
+| Product Bits | Odd Candidates (`oddX`) | Tested ($T$) | Pruned ($P$) | Skipped ($S$) | Direct Checks | `tested / a^(1/3)` | `direct / oddX` | $D / a^{1/3}$ | Time (Opt.) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 36 | 97,425 | 1,358 | 470 | 2,703 | 74,266 | 0.404 | 0.762 | 0.9289 | 24.7 ms |
+| 40 | 389,713 | 7,047 | 3,391 | 8,330 | 204,493 | 0.832 | 0.525 | 1.0150 | 64.7 ms |
+| 44 | 1,558,822 | 28,904 | 15,323 | 24,195 | 534,130 | 1.354 | 0.343 | 1.0521 | 0.30s |
+| 48 | 6,235,297 | 101,025 | 57,122 | 70,162 | 1,354,589 | 1.879 | 0.217 | 1.0589 | 0.99s |
+| 52 | 24,941,125 | 328,922 | 192,570 | 201,043 | 3,445,186 | 2.427 | 0.138 | 1.0688 | 3.16s |
+| 56 | 99,764,500 | 1,022,871 | 607,656 | 557,894 | 8,693,432 | 2.996 | 0.087 | 1.0703 | 6.49s |
 
 **Pure-Python optimization and the margin tuning law.** On the 56-bit semiprime `174483047 × 228170149` (`99.8M` odd candidates), the baseline `L = 24, C = 8` implementation runs in `9.99s`. Cancelling the exact factor of $2$ in the secant and tangent fractions, replacing separate `//` and `%` with `divmod`, and inlining the Euclidean loop cuts runtime to `6.49s` (`1.54×` faster) while holding every tree counter bit-identical (`1,022,871` tested, `607,656` pruned, `557,894` skipped, `8,693,432` direct)—confirming a pure micro-optimization with zero algorithmic drift. Because one `floor_sum` pair costs roughly `10×` a modulo check in pure Python, raising the leaf cutoff $L$ trades `floor_sum` calls for leaf sweeps until both times balance: `L = 48/64` runs in `5.50s`, `L = 96/128` in `4.78s`, and `L = 192` in `4.65s` in pure, dependency-free Python.
 
@@ -44,8 +55,8 @@ Every mathematical ingredient here is classical: $O(\log a)$ Euclidean `floor_su
 
 For any completed search without early stopping, the number of terminal direct-check blocks satisfies the exact binary-tree identity
 $$D = T + S - 2P + 1,$$
-where $T = \text{tested}$, $S = \text{skipped}$, and $P = \text{pruned}$ (`theory/curvature_constant_audit.md`). On the 56-bit `L = 24, C = 8` run, $D = 365{,}454$ (mean `23.79` candidates per block), giving $D / a^{1/3} = 1.0703$. Modeling surviving parent blocks via a continuous Poisson occupancy heuristic with mean $\lambda(x) \approx 4aL^3/x^3$ yields
+where $T = \text{tested}$, $S = \text{skipped}$, and $P = \text{pruned}$. On the 56-bit $L = 24, C = 8$ run (Table 6), $D = 365{,}454$ (mean `23.79` candidates per block), giving $D / a^{1/3} = 1.0703$. Modeling surviving parent blocks via a continuous Poisson occupancy heuristic with mean $\lambda(x) \approx 4aL^3/x^3$ yields
 $$D \approx \frac{1}{2L}\int_0^\infty \bigl(1 - e^{-4aL^3/x^3}\bigr)\,dx = 2^{-1/3}\Gamma(2/3)\,a^{1/3} \approx 1.0748\,a^{1/3},$$
 which explains why $L$ cancels to leading order.
 
-A controlled sensitivity audit (`results/curvature_constant_audit.json`), however, shows that this continuous integral is strictly a heuristic scale rather than an exact asymptotic constant for fixed integer cutoffs. Sweeping $L \in \{4, 8, 16, 24, 32, 48\}$ across three 48-bit prime-ratio families shifts $D / a^{1/3}$ from `0.96–0.99` ($L = 4$) to `1.04–1.07` ($L = 24\text{--}48$), with flat plateaus where two cutoffs stop at the same dyadic bisection level. More strikingly, disabling the curvature skip guard (`skip = 0`) on the 56-bit instance lowers $D / a^{1/3}$ from `1.0703` to `1.0637`—a shift of `0.0066`, larger than the `0.0045` gap to `1.0748`. Apparent closeness to `1.0748` therefore depends materially on discrete algorithmic settings, and both cutoff and skip sensitivity should accompany any constant comparison.
+A controlled sensitivity audit (Appendix B, Table B.5), however, shows that this continuous integral is strictly a heuristic scale rather than an exact asymptotic constant for fixed integer cutoffs. Sweeping $L \in \{4, 8, 16, 24, 32, 48\}$ across three 48-bit prime-ratio families shifts $D / a^{1/3}$ from `0.96–0.99` ($L = 4$) to `1.04–1.07` ($L = 24\text{--}48$), with flat plateaus where two cutoffs stop at the same dyadic bisection level. More strikingly, disabling the curvature skip guard ($C = 0$) on the 56-bit instance lowers $D / a^{1/3}$ from `1.0703` to `1.0637`—a shift of `0.0066`, larger than the `0.0045` gap to `1.0748`. Apparent closeness to `1.0748` therefore depends materially on discrete algorithmic settings, and both cutoff and skip sensitivity should accompany any constant comparison.

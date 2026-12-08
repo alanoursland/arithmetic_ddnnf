@@ -6,7 +6,9 @@ Standard arithmetic circuits compute in one direction: given two $n$-bit integer
 
 This symmetry creates an immediate tension. Forward multiplication is easy, yet factoring is widely believed to be hard, so a polynomial-size d-DNNF for $M_n$ cannot exist under standard cryptographic assumptions. What is less clear is *where* the barrier lives unconditionally—without cryptographic assumptions, without restricting to ordered decision diagrams (OBDDs) or fixed variable trees, and even when we drop determinism and allow arbitrary auxiliary variables. Earlier exponential lower bounds for integer multiplication apply to strictly weaker classes such as OBDDs [cite:bryant1991multiplication, cite:woelfel2005obdd, cite:bollig2008graph], deterministic read-once branching programs [cite:ponzio1998readonce, cite:bollig2001stoc], restricted nondeterministic branching programs [cite:bollig2001restricted], or sequential time-space tradeoffs [cite:sauerhoff2003graphs]. None of those bounds transfers upward to general, unstructured, non-deterministic DNNFs.
 
-We investigate integer multiplication, squaring, and factorization across three regimes that separate representation size, local logical propagation, and convex lattice geometry:
+We investigate integer multiplication, squaring, and factorization across three regimes (Table 1) that separate representation size, local logical propagation, and convex lattice geometry:
+
+**Table 1.** Summary of complexity regimes studied for universal arithmetic ($XY = Z$, $X^2 = Z$) and fixed-target factoring ($XY = a$).
 
 | Regime | Mechanism | Scaling on $XY = Z$ or $XY = a$ | Status |
 |---|---|---|---|

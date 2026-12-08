@@ -54,7 +54,7 @@ First, we prove unconditional exponential wire lower bounds on *arbitrary* (unst
 ### 4. Universal Compilation: Addition vs. Multiplication and Finite-Domain Encodings
 *(Sources: `results/baseline_add_vs_mul.json`, `results/fd_vs_boolean_mul.json`)*
 - **Addition control case:** Ripple-carry addition under `interleaved` order compiles to exactly $20n - 3$ nodes and $32n - 12$ edges ($n = 2 \dots 8$).
-- **Schoolbook multiplication scaling:** `nodes / 4^n` converges from $3.50 \to 2.09$ ($n = 2 \dots 6$) as zero-operand dilution $(2^{n+1}-1)/4^n$ vanishes; `interleaved` is $4.3\times$ faster than `minfill` at $n = 6$ because mid-tree caching gets almost no hits regardless of order.
+- **Schoolbook multiplication scaling:** `nodes / 4^n` converges from $3.50 \to 2.09$ ($n = 2 \dots 6$) as the $2|V \sqcup W| = \Theta(n^2)$ shared literal-leaf overhead amortized over $4^n$ vanishes; `interleaved` is $4.3\times$ faster than `minfill` at $n = 6$ because mid-tree caching gets almost no hits regardless of order.
 - **Native FD & radix-$2^b$ block encodings:**
   - `fd_bin` matches `bool_cnf` node-for-node with 15–20% faster compile times (interned clause IDs); `dtree` beats `minfill` by $3.6\times$ without domain knowledge.
   - **The fan-out compression guardrail:** Tracking `edges / 4^n` alongside `nodes / 4^n` reveals that radix-4 and radix-8 remain $\Theta(4^n)$ (decisions follow $(r^{2L}-1)/(r-1)$).
@@ -90,22 +90,36 @@ First, we prove unconditional exponential wire lower bounds on *arbitrary* (unst
   - Curvature skip guard (`curvature_skip_threshold=8`) + raised leaf cutoff (`leaf_threshold=24`) yields `2.523×` direct-check growth per $+4$ bits (vs. $2^{4/3} = 2.520\times$) and factors a 56-bit semiprime (99.8M odd candidates) in `9.99s` baseline, `6.49s` after pure-Python `/2`-cancellation + `divmod` micro-optimizations (with bit-identical tree counters), and `4.65s` at `L = 192` via the `floor_sum`/direct-check margin tuning law.
 
 ### 8. Discussion, Limitations, and Open Problems
-- **Counting vs. compiling:** Reconciling the $\Omega(2^{2n/3})$ DNNF lower bound with subexponential algebraic/tensor-network `#SAT` and $O(a^{1/3})$ geometric divisor counting.
-- **Limitations & scope:** ModeNexus's pure-Python DPLL lacks CDCL; evaluating whether CDCL-based d-DNNF compilers (`c2d`, `dsharp`, `D4`) break the $K - 1$ floor inside the hyperbola strip is an important follow-up.
-- **Open problems:**
-  1. Closing the universal multiplication DNNF gap between $\Omega(2^{2n/3})$ and $O(4^n)$ (e.g., CRT/modular or Karatsuba-based encodings, or tighter lower bounds).
-  2. Signed-CNF domain-narrowing BCP for native FD knowledge compilation.
-  3. Small-scale tensor-network contraction vs. d-DNNF size on $M_n$.
+- **Compiling a reusable circuit vs. answering a single query:** Reconciling the unconditional $\Omega(2^n)$ DNNF wire lower bound with $O(n^2)$ forward evaluation, algebraic/tensor-network `#SAT`, and $\Theta(a^{1/3}\log a)$ certified geometric UNSAT propagation (`B(t_0, t_1) = 0`).
+- **Limitations & open problems:**
+  1. DPLL vs. CDCL d-DNNF compilers (`c2d`, `dsharp`, `D4`) on universal $M_6$ and `hyperbola_box` factoring.
+  2. Closing the universal multiplication DNNF gap between $\Omega(2^n)$ and $O(4^n)$ (e.g., CRT/modular or Karatsuba-based encodings, or tighter lower bounds).
+  3. Single product bit ($\mathrm{MULT}_{i,n}$) in unstructured, non-deterministic DNNF.
+  4. Small-scale tensor-network contraction rank/treewidth vs. d-DNNF size on $M_n$.
+  5. Verified Python runtime transcription of `floorSumSigned` and rigorous worst-/average-case bounds for the terminal-block curvature constant.
+
+### 9. Conclusion
+- Crisp three-regime synthesis and unifying takeaway: variable-disjoint rectangles ($\Omega(2^n)$), local clause propagation ($\Theta(a^{1/2})$), and affine lattice floor sums ($\Theta(a^{1/3}\log a)$) each hit sharp, Lean-verified barriers against the bilinear coupling of $XY = Z$.
+
+### Back-Matter (`10_llm_usage_statement.md`)
+- Unnumbered `# LLM Usage Statement` placed after Section 9 and before References.
+
+### Appendix A (`11_appendix_lean.md`)
+- Module inventory (`Table A.1`, `7,021` lines, zero external dependencies), verbatim core circuit/arithmetic definitions (`MultiDAG`, `wireCount`, `IsDecomposable`, `bitsVal`, `isSquaring`, `isMul`, `LeClauses`, `GeClauses`, `floorSumNat`, `floorSumSigned`, `certifiedOddDivisorUpperBound`), and verbatim top-level mechanized `theorem` signatures.
+
+### Appendix B (`12_appendix_data.md`)
+- Extended empirical sweeps backing Sections 3, 5, and 7: exhaustive rectangle sharpness (`Table B.1`), $n = 6, 8$ partial-$Z$ conditioning (`Table B.2`), MSB branching-order controls (`Table B.3`), before/after signed-CNF FD compilation (`Table B.4`), and 16–44-bit unguarded `floor_sum` scaling + 48/56-bit curvature-constant sensitivity (`Tables B.5a–B.5b`).
 
 ---
 
-## Planned Figures & Tables
+## Tables & Planned Figures
 
-- **Table 1:** Universal addition vs. multiplication scaling ($n = 2 \dots 8$), including `nodes / 4^n` convergence.
-- **Table 2:** `bool_cnf` vs. `fd_bin` vs. `fd_radix4` vs. `fd_radix8` at $n = 6$ (`nodes/4^n`, `edges/4^n`, time, decisions).
-- **Figure 1:** Partial-$Z$ conditioning curves ($k = 0 \dots 2n$ at $n = 6, 7, 8$) comparing `lsb_first`, `msb_first`, and `two_sided` (model count, nodes, and compile time).
-- **Table 3:** Range-constrained factoring ($n = 10, 12$) showing `msb_pref_2` quadrant pruning vs. the exact $K - 1$ floor inside `x_window` / `hyperbola_box`.
-- **Figure 2:** Log-log scaling of $k = 1$ `floor_sum` (16–56 bits) showing `tested`, `pruned`, `direct_leaves / a^(1/3) -> 1.070`, and direct checks growing at $2^{4/3}$.
+- **Table 1 (§1):** Three-regime complexity overview.
+- **Table 2 (§4.1):** Universal addition vs. multiplication scaling ($n = 2 \dots 8$), including `nodes / 4^n` convergence.
+- **Table 3 (§4.2):** `bool_cnf` vs. `fd_bin` vs. `fd_radix4` vs. `fd_radix8` at $n = 6$ (`nodes/4^n`, `edges/4^n`, time, decisions).
+- **Table 4 (§5):** Partial-$Z$ conditioning sweep at $n = 7$ ($k = 2 \dots 14$) comparing LSB-first, MSB-first, and two-sided schedules *(optional Figure 1 plot)*.
+- **Table 5 (§6.2):** Range-constrained factoring ($n = 10, 12$) showing `msb_pref_2` quadrant pruning vs. the exact $K - 1$ floor inside `x_window` / `hyperbola_box`.
+- **Table 6 (§7.4):** Guarded $k = 1$ `floor_sum` scaling across 36–56 product bits (`tested / a^(1/3)`, `direct / oddX`, $D / a^{1/3}$, time) *(optional Figure 2 log-log plot)*.
 
 ---
 
