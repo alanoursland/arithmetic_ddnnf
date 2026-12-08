@@ -59,13 +59,13 @@ Table B.3 compares default LSB-to-MSB branching (`interleaved_lsb`), MSB-to-LSB 
 | 7 | 12 | 2 | 213 / 282 / 222 / 0.49s | 213 / 280 / 901 / 1.79s | *timeout* (3,938 dec) |
 | 7 | 14 | 2 | 213 / 281 / 52 / 0.12s | 213 / 272 / 356 / 0.63s | 3,741 / 9.21s |
 
-## B.4 Finite-Domain Partial-$Z$ and Full-$Z$ Before/After Signed-CNF BCP (Section 5.4)
+## B.4 Finite-Domain Partial-$Z$ and Full-$Z$ Propagation Ablation (Section 5.4)
 
-Table B.4 compares the singleton-only FD baseline (`0.2.0`) against the signed-CNF domain-narrowing FD build across $n = 6$ ($Z = 2{,}183$), $n = 8$ ($Z = 29{,}999$), and $n = 9$ ($Z = 122{,}767 = 263 \times 467$) on midpoint LSB conditioning (`lsb_mid`, $k = n$), midpoint MSB conditioning (`msb_mid`, $k = n$), and full-$Z$ factoring (`full_z`, $k = 2n$) with a 12s budget.
+Table B.4 compares singleton-only FD propagation (`Singleton-FD BCP`) against signed-CNF domain-narrowing propagation (`Signed-CNF BCP`) across $n = 6$ ($Z = 2{,}183$), $n = 8$ ($Z = 29{,}999$), and $n = 9$ ($Z = 122{,}767 = 263 \times 467$) on midpoint LSB conditioning (`lsb_mid`, $k = n$), midpoint MSB conditioning (`msb_mid`, $k = n$), and full-$Z$ factoring (`full_z`, $k = 2n$) with a 12s budget.
 
-**Table B.4.** Finite-domain compilation before (`0.2.0` singleton-only FD propagation) and after signed-CNF domain-narrowing BCP (12s budget).
+**Table B.4.** Finite-domain compilation under singleton-FD BCP versus signed-CNF domain-narrowing BCP (12s budget).
 
-| $n$ | Family | Workload | Order | `0.2.0` Dec (Time) | Updated Dec (Time) | Models / Nodes / Edges |
+| $n$ | Family | Workload | Order | Singleton-FD Dec (Time) | Signed-CNF Dec (Time) | Models / Nodes / Edges |
 |---:|---|---|---|---|---:|---:|
 | 6 | `fd_bin` | `lsb_mid` | `interleaved` | 31 (0.05s) | 31 (0.04s) | 32 / 297 / 1,734 |
 | 6 | `fd_radix4` | `lsb_mid` | `interleaved` | 55 (0.17s) | **11 (0.04s)** | 32 / 215 / 1,267 |
