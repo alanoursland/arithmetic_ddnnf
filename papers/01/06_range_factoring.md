@@ -6,9 +6,18 @@ If carry chains blind plain unit propagation to high-bit product bounds, a natur
 
 ## 6.1 Zero-Auxiliary, MSB-Arc-Consistent Range Comparators
 
-Let $X = (x_{n-1}, \dots, x_0)$ be an $n$-bit unsigned integer and $C = (c_{n-1}, \dots, c_0)$ a constant bound. Rather than building a ripple-borrow comparator with auxiliary wires, we encode $X \le C$ using at most $n$ direct prefix-implication clauses: for each bit position $i < n$ where $c_i = 0$, emit the single clause
+Let $X = (x_{n-1}, \dots, x_0)$ be an $n$-bit unsigned integer and $C = (c_{n-1}, \dots, c_0)$ a constant bound ($0 \le X, C < 2^n$). Rather than building a ripple-borrow comparator with auxiliary wires, we encode $X \le C$ using at most $n$ direct prefix-implication clauses: for each bit position $i < n$ where $c_i = 0$, emit the single clause
 $$\neg x_i \;\lor\; \bigvee_{j > i,\; c_j = 1} \neg x_j.$$
-In plain terms, if every higher $1$-bit of $C$ above position $i$ is also set to $1$ in $X$, then $x_i$ cannot be $1$ without pushing $X$ strictly above $C$. Symmetrically, for $X \ge C$, each bit position $i < n$ where $c_i = 1$ emits the single clause $x_i \lor \bigvee_{j > i,\, c_j = 0} x_j$.
+Symmetrically, for $X \ge C$, each bit position $i < n$ where $c_i = 1$ emits the single clause $x_i \lor \bigvee_{j > i,\, c_j = 0} x_j$.
+
+*Proposition (Exactness of zero-auxiliary prefix comparators).* For all $n$-bit unsigned integers $X, C \in \{0, \dots, 2^n - 1\}$, $X \le C$ holds if and only if every clause emitted above is satisfied (and symmetrically for $X \ge C$).
+
+*Proof.* We verify both directions for $X \le C$ (the $X \ge C$ case follows by bit complementation):
+
+1. **Soundness of $X \le C$ ($\implies$ all clauses hold).** Pick any bit position $i < n$ with $c_i = 0$:
+   - *If $X = C$:* then $x_i = c_i = 0$, so literal $\neg x_i$ satisfies the clause at position $i$.
+   - *If $X < C$:* let $k < n$ be the highest bit position where $X$ and $C$ differ, so $x_k = 0$, $c_k = 1$, and $x_j = c_j$ for all $j > k$. Since $c_i = 0$ and $c_k = 1$, we have $i \neq k$. If $i > k$, then $x_i = c_i = 0$ satisfies $\neg x_i$; if $i < k$, then $j = k > i$ has $c_k = 1$ and $x_k = 0$, so literal $\neg x_k$ satisfies the clause.
+2. **Completeness (all clauses hold $\implies X \le C$).** Suppose for contradiction that $X > C$, and let $k < n$ be the highest bit position where $X$ and $C$ differ, so $c_k = 0$, $x_k = 1$, and $x_j = c_j$ for all $j > k$. Because $c_k = 0$, a clause was emitted at $i = k$; yet $\neg x_k$ is false (since $x_k = 1$) and every higher literal $\neg x_j$ with $j > k$ and $c_j = 1$ is also false (since $x_j = c_j = 1$), violating the clause at $i = k$. $\square$
 
 This encoding adds zero auxiliary variables, preserves parsimony identically, and is MSB-arc-consistent: as soon as the higher $1$-bits of $C$ (for $\le C$) or $0$-bits of $C$ (for $\ge C$) are forced to match $C$, unit propagation immediately pins every constrained lower bit without waiting on a carry chain. Both equivalences are machine-checked for all bit widths $n$ in Lean 4 (Appendix A).
 

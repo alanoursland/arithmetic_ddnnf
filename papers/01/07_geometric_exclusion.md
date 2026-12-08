@@ -6,25 +6,79 @@ Inside any feasible hyperbola window, local bit-level propagation visits every o
 
 ## 7.1 Hensel-Depth Cost Model and Wheel Optimality
 
-Why not combine deeper Hensel lifting ($k \ge 2$) with geometric exclusion? For an odd target $a$, branching to Hensel depth $k$ partitions $(X, Y)$ into $2^{k-1}$ odd residue classes $u \pmod{2^k}$, each fixing $v \equiv a u^{-1} \pmod{2^k}$ and restricting $(X, Y)$ to the sub-lattice $(u + 2^k t,\, v + 2^k s)$ of covolume $2^{2k}$. Over a block of $x$-width $H$ centered at $m$, the continuous area between the secant above and the midpoint tangent below in $(t, s)$-space is
-$$\mathrm{Area}_{t,s} \approx \frac{a H^3}{4 m^3 \cdot 2^{2k}}.$$
-Keeping $\mathrm{Area}_{t,s} = O(1)$ allows block width $H / m = O((2^{2k}/a)^{1/3})$, requiring roughly $(a/2^{2k})^{1/3}\ln a$ blocks per residue class. Under the cost model of processing all $2^{k-1}$ residue classes independently at their curvature-prescribed widths, total work scales as
-$$W(k) \propto 2^{k-1} \cdot \left(\frac{a}{2^{2k}}\right)^{1/3} = \frac{1}{2}\,a^{1/3}\,2^{k/3}.$$
-This cost model is uniquely minimized at **$k = 1$** (the odd lattice: a single residue class of covolume $4$, which shrinks the curvature sliver by $4\times$ and widens every block by $4^{1/3} \approx 1.59\times$ for free). Every deeper Hensel level ($k \ge 2$) increases predicted work, interpolating back toward $O(a^{1/2})$ at $k = n/2$. Extending the modulus from $2$ to a wheel $m$ multiplies work by $\phi(m)/m^{2/3}$: $m = 2$ ($0.630$) captures nearly all wheel savings, $m = 6$ ($0.606$) adds only `3.8%`, and primes $p \ge 5$ strictly increase work. *(Soundness holds unconditionally for every block; $W(k)$ is a curvature cost model rather than a worst-case bound over arbitrary adaptive schedules.)*
+Why not combine deeper Hensel lifting ($k \ge 2$) with geometric exclusion? We derive the curvature cost $W(k)$ across Hensel depths $k \ge 1$ step by step:
+
+1. **Sub-lattice decomposition at depth $k$.** For an odd target $a$, branching on the bottom $k$ bits partitions $(X, Y)$ into $2^{k-1}$ odd residue classes $u \pmod{2^k}$, each fixing $v \equiv a u^{-1} \pmod{2^k}$ and restricting $(X, Y)$ to the affine sub-lattice $(u + 2^k t,\, v + 2^k s)$ of covolume $2^{2k}$.
+2. **Curvature area per block.** Over an $x$-interval of width $H$ centered at $m$, the second derivative of $y = a/x$ is $2a/m^3$, so the continuous area between the secant above and the midpoint tangent below in $(x, y)$-space is $\approx \frac{a H^3}{4 m^3}$. Dividing by the sub-lattice covolume $2^{2k}$ gives the expected lattice-sliver area in $(t, s)$-coordinates:
+   $$\mathrm{Area}_{t,s} \;\approx\; \frac{a H^3}{4 m^3 \cdot 2^{2k}}.$$
+3. **Block count and total work across all $2^{k-1}$ branches.** Keeping $\mathrm{Area}_{t,s} = O(1)$ so that empty blocks prune cleanly requires relative block width $H / m = \Theta\bigl((2^{2k}/a)^{1/3}\bigr)$, and covering $[1, \sqrt{a}]$ dyadically takes $\Theta\bigl((a/2^{2k})^{1/3}\ln a\bigr)$ blocks per residue class. Summing independent curvature-limited searches across all $2^{k-1}$ residue classes yields
+   $$
+   \begin{aligned}
+   W(k)
+     &\propto 2^{k - 1} \cdot \left(\frac{a}{2^{2k}}\right)^{1/3} && \text{(branches } \times \text{ blocks per branch, omitting } \ln a\text{)} \\
+     &= \frac{1}{2}\,a^{1/3}\,2^{k - 2k/3} && \text{(collect powers of } 2\text{)} \\
+     &= \frac{1}{2}\,a^{1/3}\,2^{k/3} && \text{(strictly increasing in } k \ge 1\text{)}
+   \end{aligned}
+   $$
+
+This cost model is uniquely minimized at **$k = 1$** (the odd lattice: a single residue class of covolume $4$, which shrinks the curvature sliver by $4\times$ and widens every block by $4^{1/3} \approx 1.59\times$ for free). Every deeper Hensel level ($k \ge 2$) increases predicted work, interpolating back toward $O(a^{1/2})$ at $k = n/2$. Extending the modulus from $2$ to a wheel $m$ replaces $2^{k-1}/2^{2k/3}$ by $\phi(m)/m^{2/3}$: $m = 2$ ($0.630$) captures nearly all wheel savings, $m = 6$ ($0.606$) adds only `3.8%`, and primes $p \ge 5$ strictly increase work. *(Soundness holds unconditionally for every block; $W(k)$ is a curvature cost model rather than a worst-case bound over arbitrary adaptive schedules.)*
 
 ## 7.2 Exact $k = 1$ Odd-Lattice `floor_sum` Exclusion
 
-For an odd integer $a \ge 3$, write odd candidate divisors as $d = 2t + 1$ ($t \ge 1$) and odd cofactors as $2s + 1$. Define the two rational curves
-$$f(t) = -\frac{1}{2} + \frac{a}{4t + 2}, \qquad g(t) = -\frac{1}{2} + \frac{a - 2}{4t + 2}.$$
-Their vertical gap is $f(t) - g(t) = \frac{1}{2t + 1}$, and the integer floor difference $\lfloor f(t) \rfloor - \lfloor g(t) \rfloor \in \{0, 1\}$ equals $1$ if and only if $(4t + 2) \mid (a - 2t - 1)$. At first glance, divisibility by $4t + 2$ looks stronger than $(2t + 1) \mid a$, but parity rescues it: whenever $a$ is odd and $(2t + 1) \mid a$, the quotient $a/(2t + 1)$ is odd, so $a/(2t + 1) - 1 = 2s$ is automatically even and the extra factor of $2$ comes for free. Thus $\lfloor f(t) \rfloor - \lfloor g(t) \rfloor = \mathbf{1}_{(2t+1) \mid a}$ is an exact divisor indicator.
+For an odd integer $a \ge 3$, write odd candidate divisors as $d = 2t + 1$ ($t \ge 1$) and define two rational curves:
+$$f(t) = -\frac{1}{2} + \frac{a}{4t + 2} = \frac{a - d}{2d}, \qquad g(t) = -\frac{1}{2} + \frac{a - 2}{4t + 2} = \frac{a - d - 2}{2d}.$$
+On any interval $t \in [t_0, t_1]$ ($1 \le t_0 \le t_1$) with $d_0 = 2t_0 + 1$, $d_1 = 2t_1 + 1$, midpoint $t_m = \lfloor(t_0 + t_1)/2\rfloor$, $d_m = 2t_m + 1$, and $a_2 = a - 2 \ge 1$, define the factor-of-$2$-cancelled affine secant and midpoint-tangent functions:
+$$U(t) = \frac{a(t_1 - t) + d_0\,\frac{a - d_1}{2}}{d_0 d_1}, \qquad L(t) = \frac{a_2(t_1 - t) + d_m\,\frac{a_2 - d_m}{2} - a_2(t_1 - t_m)}{d_m^2}.$$
+Note that $a - d_1$ and $a_2 - d_m$ are differences of odd integers, so $\frac{a - d_1}{2}$ and $\frac{a_2 - d_m}{2}$ are exact integers.
 
-Because $f$ and $g$ are convex, on any block $t \in [t_0, t_1]$ with $d = 2t + 1$, $d_0 = 2t_0 + 1$, $d_1 = 2t_1 + 1$, and midpoint $d_m = 2t_m + 1$, we sandwich the strip between the secant $U(t)$ connecting $(t_0, f(t_0))$ to $(t_1, f(t_1))$ above and the tangent $L(t)$ to $g$ at $t_m$ below. No derivatives or floating-point arithmetic are needed: cancelling a common factor of $2$ from both numerators and denominators and cross-multiplying reduces $U(t) \ge f(t)$ and $L(t) \le g(t)$ to the one-line integer identities
-$$a(d - d_0)(d_1 - d) \ge 0 \qquad \text{and} \qquad (a - 2)(d - d_m)^2 \ge 0.$$
-Summing over $t \in [t_0, t_1]$ yields the certified upper bound
-$$B(t_0, t_1) = \sum_{t=t_0}^{t_1} \lfloor U(t) \rfloor - \sum_{t=t_0}^{t_1} \lfloor L(t) \rfloor \;\ge\; \sum_{t=t_0}^{t_1} \mathbf{1}_{(2t+1) \mid a} \;\ge\; 0.$$
-Each affine sum is evaluated in $O(\log a)$ exact integer operations using the Euclidean `floor_sum` recursion. Soundness and efficiency are strictly separated: a block is pruned *only* when $B(t_0, t_1) = 0$, and a divisor is claimed *only* at a leaf via exact trial division ($d \mid a$). Efficiency heuristics—such as a curvature skip guard ($a w^3 > C\,d_m^3$) that bisects steep blocks without calling `floor_sum`, or a leaf cutoff $L$ below which we test $d \mid a$ directly—can never cause a missed divisor or false positive.
+*Theorem (Soundness of $k = 1$ odd-lattice `floor_sum` exclusion).* For every odd integer $a \ge 3$ and all integers $1 \le t_0 \le t_1$,
+$$B(t_0, t_1) \;=\; \sum_{t=t_0}^{t_1} \lfloor U(t) \rfloor - \sum_{t=t_0}^{t_1} \lfloor L(t) \rfloor \;\ge\; \sum_{t=t_0}^{t_1} \mathbf{1}_{(2t+1) \mid a} \;\ge\; 0.$$
+In particular, whenever $B(t_0, t_1) = 0$, no odd integer $d \in [2t_0 + 1,\, 2t_1 + 1]$ divides $a$.
 
-Both halves of this soundness argument are machine-checked end-to-end in core Lean 4 (Appendix A): the parity-rescued odd-divisor indicator, the integer-cross-multiplied secant and midpoint-tangent inequalities, and the equivalence between the $O(\log m)$ Euclidean recursion and the exact linear floor sum via finite-grid double counting and lattice reflection.
+*Proof.* We establish the pointwise chain $\lfloor L(t) \rfloor \le \lfloor g(t) \rfloor \le \lfloor f(t) \rfloor \le \lfloor U(t) \rfloor$ and the exact indicator identity $\lfloor f(t) \rfloor - \lfloor g(t) \rfloor = \mathbf{1}_{d \mid a}$ in four steps:
+
+1. **Parity-rescued odd-divisor indicator ($\lfloor f(t) \rfloor - \lfloor g(t) \rfloor = \mathbf{1}_{d \mid a}$).** Divide $a - d$ by $2d$ with Euclidean quotient and remainder: $a - d = 2d \cdot q + r$ with $0 \le r < 2d$. Because $a$ and $d$ are both odd, $a - d$ is even, and since $2d \cdot q$ is even, the remainder $r$ must also be **even**:
+   - *If $d \mid a$:* the quotient $a / d = 2s + 1$ is odd, so $a - d = d(2s) = 2d \cdot s$ gives $q = s$ and $r = 0$. Then
+     $$
+     \begin{aligned}
+     \lfloor f(t) \rfloor - \lfloor g(t) \rfloor
+       &= \left\lfloor \frac{2d \cdot s}{2d} \right\rfloor - \left\lfloor \frac{2d \cdot s - 2}{2d} \right\rfloor && \text{(substitute } a - d = 2d \cdot s\text{)} \\
+       &= s - (s - 1) = 1 && \text{(since } 0 < 2 \le 2d\text{)}
+     \end{aligned}
+     $$
+   - *If $d \nmid a$:* then $r \neq 0$ (otherwise $a = d(2q + 1)$ would be divisible by $d$); since $r$ is even and positive, $2 \le r < 2d$, so $0 \le r - 2 < 2d$ and
+     $$
+     \begin{aligned}
+     \lfloor f(t) \rfloor - \lfloor g(t) \rfloor
+       &= \left\lfloor \frac{2d \cdot q + r}{2d} \right\rfloor - \left\lfloor \frac{2d \cdot q + (r - 2)}{2d} \right\rfloor && \text{(with } 0 \le r - 2 < r < 2d\text{)} \\
+       &= q - q = 0 && \text{(both remainders lie in } [0, 2d)\text{)}
+     \end{aligned}
+     $$
+2. **Secant upper bound ($\lfloor f(t) \rfloor \le \lfloor U(t) \rfloor$ for $t \in [t_0, t_1]$).** Since $2d > 0$ and $d_0 d_1 > 0$, we cross-multiply $U(t) - f(t)$ using $2(t_1 - t) = d_1 - d$:
+   $$
+   \begin{aligned}
+   \bigl[a(t_1 - t) + d_0\,\tfrac{a - d_1}{2}\bigr](2d) - (a - d)\,d_0 d_1
+     &= \bigl[a(d_1 - d) + d_0(a - d_1)\bigr]d - (a - d)\,d_0 d_1 && \text{(distribute factor of } 2\text{)} \\
+     &= a d d_1 - a d^2 + a d d_0 - d d_0 d_1 - a d_0 d_1 + d d_0 d_1 && \text{(expand products)} \\
+     &= a d d_1 - a d^2 + a d d_0 - a d_0 d_1 && \text{(cancel } \pm d d_0 d_1\text{)} \\
+     &= a(d - d_0)(d_1 - d) \;\ge\; 0 && \text{(since } a > 0 \text{ and } d_0 \le d \le d_1\text{)}
+   \end{aligned}
+   $$
+   Dividing by $2d \cdot d_0 d_1 > 0$ gives $f(t) \le U(t)$, and monotonicity of $\lfloor \cdot \rfloor$ yields $\lfloor f(t) \rfloor \le \lfloor U(t) \rfloor$.
+3. **Midpoint-tangent lower bound ($\lfloor L(t) \rfloor \le \lfloor g(t) \rfloor$ for all $t \ge 1$).** Using $(t_1 - t) - (t_1 - t_m) = t_m - t$, $2(t_m - t) = d_m - d$, and $a - d - 2 = a_2 - d$, we cross-multiply $g(t) - L(t)$ over the positive denominators $2d > 0$ and $d_m^2 > 0$:
+   $$
+   \begin{aligned}
+   (a_2 - d)\,d_m^2 - \bigl[a_2(t_m - t) + d_m\,\tfrac{a_2 - d_m}{2}\bigr](2d)
+     &= (a_2 - d)\,d_m^2 - \bigl[a_2(d_m - d) + d_m(a_2 - d_m)\bigr]d && \text{(distribute factor of } 2\text{)} \\
+     &= a_2 d_m^2 - d d_m^2 - a_2 d d_m + a_2 d^2 - a_2 d d_m + d d_m^2 && \text{(expand products)} \\
+     &= a_2 d^2 - 2a_2 d d_m + a_2 d_m^2 && \text{(cancel } \pm d d_m^2\text{)} \\
+     &= (a - 2)(d - d_m)^2 \;\ge\; 0 && \text{(since } a \ge 3 \text{ and } (d - d_m)^2 \ge 0\text{)}
+   \end{aligned}
+   $$
+   Dividing by $2d \cdot d_m^2 > 0$ gives $L(t) \le g(t)$, and hence $\lfloor L(t) \rfloor \le \lfloor g(t) \rfloor$.
+4. **Summation over the block.** Combining Steps 1–3 gives $\mathbf{1}_{d \mid a} = \lfloor f(t) \rfloor - \lfloor g(t) \rfloor \le \lfloor U(t) \rfloor - \lfloor L(t) \rfloor$ for every $t \in [t_0, t_1]$. Summing from $t = t_0$ to $t_1$ yields $B(t_0, t_1) \ge \sum_{t=t_0}^{t_1} \mathbf{1}_{(2t+1) \mid a} \ge 0$, so $B(t_0, t_1) = 0$ forces every indicator term in the sum to equal $0$. $\square$
+
+Each affine sum in $B(t_0, t_1)$ is evaluated in $O(\log a)$ exact integer operations using the Euclidean `floor_sum` recursion (substituting $i = t_1 - t \in \{0, \dots, t_1 - t_0\}$ so both slopes $a$ and $a - 2$ are positive). Soundness and efficiency are strictly separated: a block is pruned *only* when $B(t_0, t_1) = 0$, and a divisor is claimed *only* at a leaf via exact trial division ($d \mid a$). Efficiency heuristics—such as a curvature skip guard ($a w^3 > C\,d_m^3$) that bisects steep blocks without calling `floor_sum`, or a leaf cutoff $L$ below which we test $d \mid a$ directly—can never cause a missed divisor or false positive. Both the exclusion theorem above and the equivalence of the $O(\log m)$ Euclidean `floor_sum` recursion are machine-checked end-to-end in core Lean 4 (Appendix A).
 
 ## 7.3 Geometric Parallel and Relation to Prior Work
 

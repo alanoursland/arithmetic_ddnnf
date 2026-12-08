@@ -22,43 +22,148 @@ The two theorems serve distinct roles. Theorem 1 achieves the stronger $\Omega(2
 
 ## 3.2 Proof of Theorem 1: Direct Wire Injection via Sidon Sets
 
-The key idea is simple. Suppose every satisfying assignment of a Boolean relation $F$ is *isolated*: flipping any single free bit breaks $F$. In a decomposable circuit for $F$, any accepting trace that omits a free variable would remain satisfied when that variable is flipped, contradicting isolation. Every accepting trace must therefore mention every free variable exactly once. If we replace each positive literal $v$ by the singleton $\{\mathrm{wt}(v)\}$ of its integer bit-weight vector, each negative literal and $\top$ by $\{0\}$, $\bot$ by $\emptyset$, $\lor$ by set union ($\cup$), and $\land$ by Minkowski sum ($A + B = \{a + b : a \in A, b \in B\}$, with $A + \emptyset = \emptyset$), then the root of the circuit computes the exact set $A \subset \mathbb{Z}^3$ of decoded free-bit integer tuples of $F$'s models.
+We first establish a general wire lower bound $|E(C)| \ge |A|$ whenever a conditioned relation has *isolated* models whose decoded integer tuples $A \subset \mathbb{Z}^3$ form a **Sidon set** ($a + b = c + d \implies \{a, b\} = \{c, d\}$), sharpening Jukna's binary-circuit bound [cite:jukna2017minkowski] by a factor of $2$ on arbitrary-fan-in wires.
 
-Now suppose $A$ is a **Sidon set**: no two distinct unordered pairs in $A$ share the same sum ($a + b = c + d \implies \{a, b\} = \{c, d\}$). A subcircuit whose set contains two or more elements (call it *heavy*) cannot be reused at two different shifts $t_1 \neq t_2$: if $x_1 \neq x_2$ both lie in the subcircuit, then $(x_1 + t_1) + (x_2 + t_2) = (x_1 + t_2) + (x_2 + t_1)$ would form a forbidden additive parallelogram in $A$. For the same reason, a heavy $\land$-gate must always have at least one heavy child (a Minkowski sum of singletons is a singleton), and every heavy gate contributes to $A$ under a *unique* translation shift.
+**Part A: Direct wire injection for isolated Sidon sets.**
 
-**Direct wire injection (sharpening Jukna 2017, §3).** Let $C'$ be obtained from $C$ by forgetting all auxiliaries $W$ (replacing their literal leaves in-place with $\top$) and conditioning any fixed bits (replacing fixed literal leaves in-place with $\top$ or $\bot$, without constant folding). Neither in-place leaf replacement breaks decomposability or changes the wire list of any gate [cite:darwiche2001dnnf, cite:darwiche2002map], so $|E(C')| = |E(C)|$. Because fixed $1$-bits become $\top \mapsto \{0\}$, the root of $C'$ computes the fixed translate $A' = A - c_{\text{fixed}}$ of the surviving models' full integer tuples $A$ (where $c_{\text{fixed}}$ sums the bit weights of all conditioned $1$-bits); since the Sidon property and cardinality are invariant under translation, $A'$ is Sidon with $|A'| = |A|$. Assume $|A'| \ge 2$, so the root is heavy. For each $a \in A'$, walk downward from the root maintaining a heavy gate $g$ and a shift $t$ such that $a - t \in S_g$:
-- At an $\land$-gate, descend to a heavy child (adjusting $t$ by the remaining children's chosen elements).
-- At an $\lor$-gate with child list $c_1, \dots, c_r$, pick a child $c_p$ containing $a - t$. If $c_p$ is heavy, descend into $c_p$; if $c_p$ is *not* heavy (so $|S_{c_p}| \le 1$), **stop and charge $a$ to the wire $(g, p)$**.
+1. **In-place forgetting and bit conditioning.** Let $C'$ be obtained from $C$ by replacing every auxiliary literal leaf ($w, \neg w$ for $w \in W$) in-place with $\top$, and replacing every conditioned primary literal leaf in-place with $\top$ or $\bot$ according to the fixed bit assignment (without constant folding). Because leaf replacements do not alter any gate's child list or variable-disjointness of $\land$-siblings [cite:darwiche2001dnnf, cite:darwiche2002map], $C'$ remains decomposable over the remaining free primary variables $V_{\text{free}}$ and satisfies
+   $$|E(C')| = |E(C)|.$$
+2. **Minkowski evaluation onto a translated Sidon set.** Assume every surviving model of $C'$ is *isolated*: flipping any single bit in $V_{\text{free}}$ falsifies the conditioned relation. In a decomposable circuit, any accepting trace that omitted some $v \in V_{\text{free}}$ would remain satisfied after flipping $v$, contradicting isolation; hence every accepting trace mentions each $v \in V_{\text{free}}$ exactly once. Assign each gate $g$ of $C'$ a subset $S_g \subset \mathbb{Z}^3$ inductively:
+   $$
+   \begin{aligned}
+   S_g &= \{\mathrm{wt}(v)\} && \text{if } g \text{ is a positive free literal } v \in V_{\text{free}}, \\
+   S_g &= \{0\} && \text{if } g \text{ is a negative free literal } \neg v \text{ or } \top, \\
+   S_g &= \emptyset && \text{if } g \text{ is } \bot, \\
+   S_g &= S_{c_1} \cup \dots \cup S_{c_r} && \text{if } g = c_1 \lor \dots \lor c_r, \\
+   S_g &= S_{c_1} + \dots + S_{c_r} && \text{if } g = c_1 \land \dots \land c_r \quad (A + B = \{a + b : a \in A, b \in B\},\; A + \emptyset = \emptyset).
+   \end{aligned}
+   $$
+   Because fixed $1$-bits were replaced by $\top \mapsto \{0\}$, the root computes the fixed translate $A' = A - c_{\text{fixed}}$ of the surviving models' full integer tuples $A$ (where $c_{\text{fixed}}$ sums the weights of all conditioned $1$-bits). Since $a + b = c + d \iff (a - c_{\text{fixed}}) + (b - c_{\text{fixed}}) = (c - c_{\text{fixed}}) + (d - c_{\text{fixed}})$, $A'$ is Sidon with $|A'| = |A|$.
+3. **Unique translation shift at heavy gates.** Call a gate $g$ *heavy* if $|S_g| \ge 2$. Every heavy $\land$-gate has at least one heavy child (a Minkowski sum of sets of size $\le 1$ has size $\le 1$). Moreover, if a heavy gate $g$ with distinct elements $x_1 \neq x_2$ in $S_g$ contributed to $A'$ under two shifts $t_1, t_2$ (meaning $S_g + t_1 \subseteq A'$ and $S_g + t_2 \subseteq A'$), then
+   $$
+   \begin{aligned}
+   (x_1 + t_1) + (x_2 + t_2) &= (x_1 + t_2) + (x_2 + t_1) && \text{(rearrange terms in } \mathbb{Z}^3\text{)} \\
+   \{x_1 + t_1,\, x_2 + t_2\} &= \{x_1 + t_2,\, x_2 + t_1\} && \text{(Sidon property of } A'\text{)}
+   \end{aligned}
+   $$
+   Since $x_1 \neq x_2$ forbids $x_1 + t_1 = x_2 + t_1$, this forces $x_1 + t_1 = x_1 + t_2$ and hence $t_1 = t_2$. Every reachable heavy gate $g$ therefore has a *unique* shift $t(g)$ such that $S_g + t(g) \subseteq A'$.
+4. **Charging each model to a heavy-to-non-heavy $\lor$-wire.** Assume $|A'| \ge 2$, so the root is heavy with $t(\text{root}) = 0$. For each $a \in A'$, walk downward from the root maintaining a heavy gate $g$ with $a - t(g) \in S_g$:
+   - *At a heavy $\land$-gate $g = c_1 \land \dots \land c_r$:* decompose $a - t(g) = s_1 + \dots + s_r$ with $s_j \in S_{c_j}$ and descend into a heavy child $c_p$ (whose unique shift is $t(c_p) = t(g) + \sum_{j \neq p} s_j$).
+   - *At a heavy $\lor$-gate $g = c_1 \lor \dots \lor c_r$:* pick a child $c_p$ with $a - t(g) \in S_{c_p}$. If $c_p$ is heavy, descend into $c_p$ (with $t(c_p) = t(g)$); if $c_p$ is *not* heavy ($|S_{c_p}| \le 1$), **stop and charge $a$ to the wire $(g, p)$**.
+5. **Injectivity of the wire charge.** Because every leaf has $|S_{\text{leaf}}| \le 1$ (not heavy) and $C'$ is acyclic, every $a \in A'$ terminates at some $\lor$-wire $(g, p)$ with $g$ heavy and $|S_{c_p}| \le 1$. If $a_1, a_2 \in A'$ are charged to the same wire $(g, p)$, then both $a_1 - t(g)$ and $a_2 - t(g)$ lie in $S_{c_p}$; since $|S_{c_p}| \le 1$, we have $a_1 - t(g) = a_2 - t(g)$ and thus $a_1 = a_2$. Hence
+   $$|A| = |A'| \le |E(C')| = |E(C)|.$$
 
-Because leaves have cardinality at most $1$ (not heavy), every $a \in A'$ terminates at some $\lor$-gate wire $(g, p)$ with $g$ heavy and $c_p$ non-heavy. Can two distinct elements $a_1, a_2 \in A'$ be charged to the same wire $(g, p)$? No: because $g$ is heavy, its shift $t$ is unique; and because $c_p$ is non-heavy, $S_{c_p}$ contains at most one element, forcing $a_1 - t = a_2 - t$ and hence $a_1 = a_2$. This gives an injection from $A'$ into the wires of $C'$, proving $|A| = |A'| \le |E(C')| = |E(C)|$ directly (improving the binary-gate bound $|A|/2$ by a factor of $2$).
+**Part B: Application to unsigned squaring ($S_n$, $n \ge 1$).**
 
-**Application to squaring ($S_n$, $n \ge 1$).** Embed each model as $(x, 0, x^2) \in \mathbb{Z}^3$. Every model is isolated under single-bit flips of $X \cup Z$ because $z = x^2$ is the graph of an injective function on $\{0, \dots, 2^n - 1\}$ (flipping any bit of $X$ changes $x^2$, and flipping any bit of $Z$ changes $z$). Moreover, the integer parabola is Sidon: if $u + v = s + t$ and $u^2 + v^2 = s^2 + t^2$, then $2(u - s)(u - t) = 0$, forcing $\{u, v\} = \{s, t\}$. With $2^n \ge 2$ models (and $c_{\text{fixed}} = 0$), the wire injection yields $|E(C)| \ge 2^n$.
+1. **Isolation.** Keep all $3n$ bits free ($c_{\text{fixed}} = 0$) and embed each model as $(x, 0, x^2) \in \mathbb{Z}^3$. Because $z = x^2$ is the graph of an injective function on $\{0, \dots, 2^n - 1\}$, flipping any bit of $X$ changes $x^2$ while leaving $z$ fixed, and flipping any bit of $Z$ changes $z$ while leaving $x^2$ fixed; thus all $2^n$ models are isolated.
+2. **Sidon property of the parabola.** Suppose $(u, 0, u^2) + (v, 0, v^2) = (s, 0, s^2) + (t, 0, t^2)$, so $u + v = s + t$ and $u^2 + v^2 = s^2 + t^2$. Then
+   $$
+   \begin{aligned}
+   2(u - s)(u - t)
+     &= 2u^2 - 2u(s + t) + 2st && \text{(expand product)} \\
+     &= 2u^2 - 2u(u + v) + (s + t)^2 - (s^2 + t^2) && \text{(use } s + t = u + v \text{ and } 2st = (s + t)^2 - (s^2 + t^2)\text{)} \\
+     &= -2uv + (u + v)^2 - (u^2 + v^2) && \text{(substitute } s + t = u + v \text{ and } s^2 + t^2 = u^2 + v^2\text{)} \\
+     &= 0 && \text{(expand } (u + v)^2 = u^2 + 2uv + v^2 \text{ and cancel)}
+   \end{aligned}
+   $$
+   Thus $u = s$ or $u = t$, forcing $\{u, v\} = \{s, t\}$.
+3. **Wire bound.** Since $|A| = 2^n \ge 2$ for all $n \ge 1$, Part A yields $|E(C)| \ge 2^n$.
 
-**Application to multiplication ($M_n$, $n \ge 3$) via a mod-4 inverse restriction.** Full $M_n$ is not Sidon, so we condition $n + 3$ bits: fix $x_{n-1} = 0$, $x_1 = 0$, $x_0 = 1$ (enforcing $0 < x < 2^{n-1}$ and $x \equiv 1 \pmod 4$) and fix $z_0 = 1, z_1 = \dots = z_{n-1} = 0$ (enforcing $xy \equiv 1 \pmod{2^n}$). Each of the $2^{n-3}$ allowed values of $x$ is odd and therefore has a unique modular inverse $y \in [0, 2^n - 1]$ modulo $2^n$. Because both $x > 0$ and $y > 0$, flipping any free bit of $X$, $Y$, or $Z$ falsifies $xy = z$, so all $2^{n-3}$ surviving models are isolated.
+**Part C: Application to universal multiplication ($M_n$, $n \ge 3$) via a mod-4 inverse restriction.**
+
+Full $M_n$ is not Sidon, so we condition $n + 3$ primary bits: fix $x_{n-1} = 0$, $x_1 = 0$, $x_0 = 1$ (enforcing $0 < x < 2^{n-1}$ and $x \equiv 1 \pmod 4$) and fix $z_0 = 1, z_1 = \dots = z_{n-1} = 0$ (enforcing $xy \equiv 1 \pmod{2^n}$). Each of the $2^{n-3}$ allowed odd values of $x$ has a unique modular inverse $y \in [0, 2^n - 1]$ modulo $2^n$, and because $x > 0$ and $y > 0$, flipping any free bit of $X$, $Y$, or $Z$ falsifies $xy = z$. Thus all $2^{n-3}$ surviving models are isolated.
 
 *Lemma (Sidon property of the restricted triples $A_n$).* For $n \ge 3$, $A_n = \{(x, y, xy) : 0 < x < 2^{n-1},\; x \equiv 1 \pmod 4,\; 0 \le y < 2^n,\; xy \equiv 1 \pmod{2^n}\}$ is Sidon in $\mathbb{Z}^3$.
 
-*Proof.* Suppose $v_1 + v_4 = v_2 + v_3$ in $A_n$ with $v_1 \neq v_2$ and $v_1 \neq v_3$. Since $x$ uniquely determines $y$ on $A_n$, the operand differences $(h_1, k_1) = (x_2 - x_1, y_2 - y_1)$ and $(h_2, k_2) = (x_3 - x_1, y_3 - y_1)$ satisfy $h_1 \neq 0$ and $h_2 \neq 0$. Expanding the product coordinate $x_1 y_1 + (x_1 + h_1 + h_2)(y_1 + k_1 + k_2) = (x_1 + h_1)(y_1 + k_1) + (x_1 + h_2)(y_1 + k_2)$ cancels all other terms and leaves
-$$h_1 k_2 + h_2 k_1 = 0.$$
-From $x_1 y_1 \equiv x_2 y_2 \equiv 1 \pmod{2^n}$, we obtain $x_1 x_2 k_1 = x_1(x_2 y_2 - 1) - x_2(x_1 y_1 - 1) - h_1 \equiv -h_1 \pmod{2^n}$. Write $h_1 = 2^{r_1} H_1$ with $H_1$ odd. Because $0 < x_1, x_2 < 2^{n-1}$, we have $0 < |h_1| < 2^{n-1}$ and hence $r_1 \le n - 2$, so $2^{r_1 + 2} \mid 2^n$. Since $x_1 x_2$ is odd, $2^{r_1} \mid k_1$; writing $k_1 = 2^{r_1} K_1$ and dividing by $2^{r_1}$ gives $x_1 x_2 K_1 \equiv -H_1 \pmod 4$. Because $x_1 \equiv x_2 \equiv 1 \pmod 4$, this simplifies to $K_1 \equiv -H_1 \pmod 4$, and symmetrically $K_2 \equiv -H_2 \pmod 4$ with $H_2$ odd. Dividing $h_1 k_2 + h_2 k_1 = 0$ by $2^{r_1 + r_2}$ yields $H_1 K_2 + H_2 K_1 = 0$, yet modulo $4$ we have
-$$H_1 K_2 + H_2 K_1 \equiv -2 H_1 H_2 \equiv 2 \pmod 4,$$
-a contradiction. $\square$
+*Proof.* Assume for contradiction that $v_1 + v_4 = v_2 + v_3$ in $A_n$ with $v_1 \neq v_2$ and $v_1 \neq v_3$, where $v_i = (x_i, y_i, x_i y_i)$.
 
-For $n \ge 4$, $|A_n| = 2^{n-3} \ge 2$, so the wire injection gives $|E(C)| \ge 2^{n-3}$ (and for $n = 3$, $|E(C)| \ge 1 = 2^{3-3}$ follows because no 0-wire gate can compute $M_3$).
+1. **Nonzero operand shifts.** Define $(h_1, k_1) = (x_2 - x_1,\, y_2 - y_1)$ and $(h_2, k_2) = (x_3 - x_1,\, y_3 - y_1)$. Because $x$ uniquely determines $y \equiv x^{-1} \pmod{2^n}$ on $A_n$, $v_1 \neq v_2$ and $v_1 \neq v_3$ imply $h_1 \neq 0$ and $h_2 \neq 0$, while $v_4 = v_2 + v_3 - v_1$ gives $(x_4, y_4) = (x_1 + h_1 + h_2,\, y_1 + k_1 + k_2)$.
+2. **Cross-term orthogonality.** Equating the product coordinates $x_1 y_1 + x_4 y_4 = x_2 y_2 + x_3 y_3$ cancels all single-step terms:
+   $$
+   \begin{aligned}
+   x_1 y_1 + (x_1 + h_1 + h_2)(y_1 + k_1 + k_2)
+     &= (x_1 + h_1)(y_1 + k_1) + (x_1 + h_2)(y_1 + k_2) && \text{(from } z_1 + z_4 = z_2 + z_3\text{)} \\
+   2x_1 y_1 + x_1(k_1 + k_2) + (h_1 + h_2)y_1 + (h_1 + h_2)(k_1 + k_2)
+     &= 2x_1 y_1 + x_1(k_1 + k_2) + (h_1 + h_2)y_1 + h_1 k_1 + h_2 k_2 && \text{(expand products)} \\
+   h_1 k_2 + h_2 k_1
+     &= 0 && \text{(cancel common terms)}
+   \end{aligned}
+   $$
+3. **2-adic relation between $h_i$ and $k_i$.** Using $x_1 y_1 \equiv x_2 y_2 \equiv 1 \pmod{2^n}$, relate $k_1$ to $h_1$:
+   $$
+   \begin{aligned}
+   x_1 x_2 k_1
+     &= x_1 x_2 y_2 - x_1 x_2 y_1 && \text{(substitute } k_1 = y_2 - y_1\text{)} \\
+     &= x_1(x_2 y_2 - 1) - x_2(x_1 y_1 - 1) - (x_2 - x_1) && \text{(add and subtract } x_1 - x_2\text{)} \\
+     &\equiv 0 - 0 - h_1 \equiv -h_1 \pmod{2^n} && \text{(since } x_i y_i \equiv 1 \pmod{2^n}\text{)}
+   \end{aligned}
+   $$
+4. **Extract powers of $2$.** Write $h_1 = 2^{r_1} H_1$ with $H_1$ odd. Since $0 < x_1, x_2 < 2^{n-1}$, we have $0 < |h_1| < 2^{n-1}$, so $r_1 \le n - 2$ and $4 \cdot 2^{r_1} \mid 2^n$. Because $x_1 x_2$ is odd, Step 3 forces $2^{r_1} \mid k_1$; writing $k_1 = 2^{r_1} K_1$ and dividing Step 3 by $2^{r_1}$ leaves congruence modulo $4$:
+   $$
+   \begin{aligned}
+   x_1 x_2 K_1 &\equiv -H_1 \pmod 4 && \text{(divide Step 3 by } 2^{r_1}\text{, using } 2^{r_1 + 2} \mid 2^n\text{)} \\
+   K_1 &\equiv -H_1 \pmod 4 && \text{(since } x_1 \equiv x_2 \equiv 1 \pmod 4\text{)}
+   \end{aligned}
+   $$
+   By the identical argument on $(h_2, k_2)$, writing $h_2 = 2^{r_2} H_2$ ($H_2$ odd) yields $k_2 = 2^{r_2} K_2$ with $K_2 \equiv -H_2 \pmod 4$.
+5. **Contradiction modulo $4$.** Dividing $h_1 k_2 + h_2 k_1 = 0$ (Step 2) by $2^{r_1 + r_2}$ gives $H_1 K_2 + H_2 K_1 = 0$ in $\mathbb{Z}$, yet reducing modulo $4$ yields
+   $$
+   \begin{aligned}
+   0 = H_1 K_2 + H_2 K_1
+     &\equiv H_1(-H_2) + H_2(-H_1) \pmod 4 && \text{(substitute Step 4)} \\
+     &\equiv -2 H_1 H_2 \equiv 2 \pmod 4 && \text{(since } H_1 H_2 \text{ is odd)}
+   \end{aligned}
+   $$
+   a contradiction. $\square$
+
+For $n \ge 4$, $|A_n| = 2^{n-3} \ge 2$, so Part A yields $|E(C)| \ge 2^{n-3}$ (and for $n = 3$, $|E(C)| \ge 1 = 2^{3-3}$ holds because no $0$-wire circuit computes $M_3$). $\square$
 
 ## 3.3 Proof of Theorem 2: Trace-Local Smoothness and Integer-Determinant Rectangles
 
-To bound the rectangle structure of the *full unconditioned* relations $M_n$ and $S_n$ without smoothing overhead, we specialize the multi-partition balanced-rectangle cover of Bova et al. [cite:bova2016knowledge] with balance measured on the operand bits $U$ ($U = X \cup Y$ of size $m = 2n$ for $M_n$; $U = X$ of size $m = n$ for $S_n$).
+To bound the rectangle structure of the *full unconditioned* relations $M_n$ and $S_n$ without global smoothing overhead, we specialize the multi-partition balanced-rectangle cover of Bova et al. [cite:bova2016knowledge] with balance measured on the operand bits $U$ ($U = X \cup Y$ of size $m = 2n$ for $M_n$; $U = X$ of size $m = n$ for $S_n$).
 
-**Trace-local smoothness without global smoothing.** Call a model $\sigma$ *$U$-essential* if flipping any single bit in $U$ falsifies the relation. For $M_n$, every model in $S = \{XY = Z,\, X > 0,\, Y > 0\}$ ($|S| = (2^n - 1)^2$) is $U$-essential because flipping $x_i$ changes $XY$ by $\pm 2^i Y \neq 0$ and flipping $y_j$ changes it by $\pm 2^j X \neq 0$; for $S_n$, all $2^n$ models are $U$-essential. After forgetting $W$ and binarizing reachable gates into a binary DNNF $D$ of size $|V(D)| \le 2|E(C)|$, every proof tree $T$ of $D$ satisfied by a $U$-essential $\sigma \in S$ must mention every variable in $U$. At any gate $g$ appearing in $T$, every leaf of $T$ outside $g$'s subtree lies in an $\land$-sibling whose variable scope is disjoint from $\mathrm{Var}(D_g)$, so the operand variables mentioned below $g$ equal $\mathrm{Var}(D_g) \cap U$ exactly. Consequently, operand-scope weight $|\mathrm{Var}(D_g) \cap U|$ is preserved along chosen $\lor$-edges of $T$ without globally smoothing $D$. Walking down $T$ from weight $m$ (following the chosen $\lor$-child and the heavier $\land$-child) stops at a gate $g$ with weight in $[m/3, 2m/3]$. Because $\mathrm{Var}(D_g) \supseteq \mathrm{Var}(D_g) \cap U \neq \emptyset$, decomposability forbids $g$ from occurring twice in $T$; pairing $D_g$ with its outside contexts gives at most $|V(D)| \le 2|E(C)|$ balanced rectangles covering $S$.
+**Part A: Trace-local smoothness and balanced-rectangle cover (no global smoothing).**
 
-**Integer-determinant rectangle bound for $M_n$.** Let $R = P \times Q \subseteq M_n^{-1}(1)$ be a nonempty rectangle over $V = A \sqcup B$ with operand weights $m_A, m_B \in [2n/3, 4n/3]$. Write $x = x_A + x_B$, $y = y_A + y_B$, and $z = z_A + z_B$ using original bit weights. For any $\alpha_1, \alpha_2 \in P$ and $\beta_1, \beta_2 \in Q$, taking the alternating sum of $(x_A + x_B)(y_A + y_B) = z_A + z_B$ cancels all single-side terms ($x_A y_A$, $x_B y_B$, $z_A$, $z_B$) and leaves
-$$\Delta x_A \Delta y_B + \Delta y_A \Delta x_B = 0.$$
-Fix a base pair $(\alpha_0, \beta_0) \in P \times Q$, and write $u(\alpha) = (x_A(\alpha) - x_A(\alpha_0),\, y_A(\alpha) - y_A(\alpha_0))$ and $v(\beta) = (x_B(\beta) - x_B(\beta_0),\, y_B(\beta) - y_B(\beta_0))$. Every pair satisfies $u_x v_y + u_y v_x = 0$:
-1. *One side has zero operand variation* ($u \equiv (0, 0)$, or symmetrically $v \equiv (0, 0)$): fixing $\beta_0$, $z_A = (x_A + x_B)(y_A + y_B) - z_B$ is uniquely determined by $(x_A, y_A)$, so $|P| = 1$ and $|R| = |Q| \le 2^{m_B} \le 2^{\lfloor 4n/3 \rfloor}$.
-2. *Both sides vary:* Pick $\alpha_1 \in P$ with $u_1 = u(\alpha_1) \neq (0, 0)$ and $\beta_1 \in Q$ with $v_1 = v(\beta_1) \neq (0, 0)$. Combining $u_{1x} v_y + u_{1y} v_x = 0$ and $u_x v_y + u_y v_x = 0$ eliminates $v_x$ and $v_y$ via the integer determinant $D = u_{1x} u_y - u_{1y} u_x$: $D \cdot v_x = 0$ and $D \cdot v_y = 0$. Evaluating at $\beta_1$ forces $D = 0$, so $u_{1x} u_y(\alpha) = u_{1y} u_x(\alpha)$ on $P$ and $u_{1x} v_y(\beta) = -u_{1y} v_x(\beta)$ on $Q$. If $u_{1x} \neq 0$, then the $n$ bits of $X$ alone uniquely determine $Y$ (and hence $Z$) across both sides of $R$, giving $|R| \le 2^n \le 2^{\lfloor 4n/3 \rfloor}$; if $u_{1x} = 0$, then $u_{1y} \neq 0$ and the $n$ bits of $Y$ alone determine $(X, Y, Z)$, giving the same bound.
+1. **$U$-essential models.** Call a satisfying assignment $\sigma$ *$U$-essential* if flipping any single bit in $U$ falsifies the relation.
+   - For $M_n$, every model in $S = \{XY = Z,\, X > 0,\, Y > 0\}$ ($|S| = (2^n - 1)^2$) is $U$-essential because flipping $x_i$ changes $XY$ by $\pm 2^i Y \neq 0$ and flipping $y_j$ changes $XY$ by $\pm 2^j X \neq 0$.
+   - For $S_n$, all $2^n$ models are $U$-essential because $x \mapsto x^2$ is injective on $\{0, \dots, 2^n - 1\}$.
+2. **Forgetting auxiliaries and binarization.** Forget all auxiliaries $W$ in-place and fold reachable $k$-ary gates into left-associated binary gates, obtaining an equivalent binary DNNF $D$ over $V$ with $|V(D)| \le 2|E(C)|$.
+3. **Trace-local operand scope.** Let $T$ be any accepting proof tree of $D$ for a $U$-essential model $\sigma \in S$. By $U$-essentiality, $T$ mentions every variable of $U$. For any gate $g$ visited by $T$, every leaf of $T$ outside $g$'s subtree descends from an $\land$-sibling whose circuit scope is disjoint from $\mathrm{Var}(D_g)$. Therefore $T$'s subtree at $g$ must itself supply every variable in $\mathrm{Var}(D_g) \cap U$:
+   $$\mathrm{Var}(T_g) \cap U = \mathrm{Var}(D_g) \cap U.$$
+   Operand-scope weight $w(g) = |\mathrm{Var}(D_g) \cap U|$ is thus preserved across chosen $\lor$-edges of $T$ automatically, without globally smoothing $D$.
+4. **Balanced-gate extraction.** Walk down $T$ from the root ($w = m$), following the chosen child at $\lor$-gates and the heavier child at $\land$-gates. Since weight drops by at most half at each step, the walk visits a gate $g$ with $w(g) \in [m/3, 2m/3]$ (nonempty for all $m \ge 2$).
+5. **Cover cardinality.** Because $\mathrm{Var}(D_g) \supseteq \mathrm{Var}(D_g) \cap U \neq \emptyset$, decomposability forbids $g$ from appearing twice in $T$. Pairing each balanced gate $g$ with its outside proof-tree contexts yields at most $|V(D)| \le 2|E(C)|$ operand-balanced monochromatic rectangles $R_g = P_g \times Q_g$ covering $S$.
 
-Covering the $(2^n - 1)^2$ nonzero-operand models gives $(2^n - 1)^2 \le 2|E(C)| \cdot 2^{\lfloor 4n/3 \rfloor}$. For squaring $S_n$, the alternating sum of $(x_A + x_B)^2 = z_A + z_B$ gives $2\,\Delta x_A\,\Delta x_B = 0$, immediately forcing one side constant and $|R| \le 2^{\lfloor 2n/3 \rfloor}$.
+**Part B: Integer-determinant rectangle bound for $M_n$ and $S_n$.**
+
+Let $R = P \times Q \subseteq M_n^{-1}(1)$ be a nonempty rectangle over $V = A \sqcup B$ with operand weights $m_A = |A \cap U|$ and $m_B = |B \cap U|$ in $[2n/3, 4n/3]$. Decompose $x = x_A + x_B$, $y = y_A + y_B$, and $z = z_A + z_B$ by summing bit weights in $A$ and $B$.
+
+1. **Alternating-sum orthogonality.** For any two rows $\alpha_1, \alpha_2 \in P$ and two columns $\beta_1, \beta_2 \in Q$, taking the alternating sum of $(x_{Ai} + x_{Bj})(y_{Ai} + y_{Bj}) = z_{Ai} + z_{Bj}$ across the four corners of $R$ cancels all single-side terms:
+   $$
+   \begin{aligned}
+   0 &= (z_{A1} + z_{B1}) - (z_{A1} + z_{B2}) - (z_{A2} + z_{B1}) + (z_{A2} + z_{B2}) && \text{(alternating sum of } Z\text{)} \\
+     &= \bigl[(x_{A1} + x_{B1})(y_{A1} + y_{B1}) - (x_{A1} + x_{B2})(y_{A1} + y_{B2})\bigr] \\
+     &\quad - \bigl[(x_{A2} + x_{B1})(y_{A2} + y_{B1}) - (x_{A2} + x_{B2})(y_{A2} + y_{B2})\bigr] && \text{(use } XY = Z \text{ on } P \times Q\text{)} \\
+     &= \bigl[x_{A1}(y_{B1} - y_{B2}) + y_{A1}(x_{B1} - x_{B2})\bigr] \\
+     &\quad - \bigl[x_{A2}(y_{B1} - y_{B2}) + y_{A2}(x_{B1} - x_{B2})\bigr] && \text{(cancel } x_{Ai}y_{Ai} \text{ and } x_{Bj}y_{Bj}\text{)} \\
+     &= (x_{A1} - x_{A2})(y_{B1} - y_{B2}) + (y_{A1} - y_{A2})(x_{B1} - x_{B2}) && \text{(factor by } \Delta y_B \text{ and } \Delta x_B\text{)}
+   \end{aligned}
+   $$
+   Fix a base pair $(\alpha_0, \beta_0) \in P \times Q$, and set $u(\alpha) = (x_A(\alpha) - x_A(\alpha_0),\, y_A(\alpha) - y_A(\alpha_0))$ and $v(\beta) = (x_B(\beta) - x_B(\beta_0),\, y_B(\beta) - y_B(\beta_0))$, so that $u_x(\alpha) v_y(\beta) + u_y(\alpha) v_x(\beta) = 0$ for all $(\alpha, \beta) \in P \times Q$. Also note that inside $R$, $(x_A, y_A)$ uniquely determines $z_A = (x_A + x_B(\beta_0))(y_A + y_B(\beta_0)) - z_B(\beta_0)$, and symmetrically $(x_B, y_B)$ determines $z_B$.
+2. **Case 1: One side has zero operand variation.** If $u(\alpha) = (0, 0)$ for all $\alpha \in P$, then $(x_A, y_A, z_A)$ is constant on $P$, so $|P| = 1$ and $|R| = |Q| \le 2^{m_B} \le 2^{\lfloor 4n/3 \rfloor}$ (and symmetrically if $v \equiv (0, 0)$ on $Q$).
+3. **Case 2: Both sides vary.** Choose $\alpha_1 \in P$ with $u_1 = u(\alpha_1) \neq (0, 0)$ and $\beta_1 \in Q$ with $v_1 = v(\beta_1) \neq (0, 0)$. For any $\alpha \in P$ and $\beta \in Q$, form the integer determinant $D(\alpha) = u_{1x} u_y(\alpha) - u_{1y} u_x(\alpha)$:
+   $$
+   \begin{aligned}
+   D(\alpha) \cdot v_x(\beta)
+     &= u_{1x}\,u_y(\alpha)\,v_x(\beta) - u_{1y}\,u_x(\alpha)\,v_x(\beta) && \text{(expand } D(\alpha)\text{)} \\
+     &= u_{1x}\bigl(u_x(\alpha)v_y(\beta) + u_y(\alpha)v_x(\beta)\bigr) - u_x(\alpha)\bigl(u_{1x}v_y(\beta) + u_{1y}v_x(\beta)\bigr) && \text{(add and subtract } u_{1x}u_x(\alpha)v_y(\beta)\text{)} \\
+     &= u_{1x} \cdot 0 - u_x(\alpha) \cdot 0 = 0 && \text{(by Step 1 at } \alpha \text{ and } \alpha_1\text{)}
+   \end{aligned}
+   $$
+   By the symmetric combination, $D(\alpha) \cdot v_y(\beta) = 0$. Evaluating at $\beta = \beta_1$ where $(v_{1x}, v_{1y}) \neq (0, 0)$ forces $D(\alpha) = 0$ for all $\alpha \in P$, yielding two coupled linear equations across $P$ and $Q$:
+   $$u_{1x}\,u_y(\alpha) = u_{1y}\,u_x(\alpha) \quad (\alpha \in P) \qquad \text{and} \qquad u_{1x}\,v_y(\beta) = -u_{1y}\,v_x(\beta) \quad (\beta \in Q).$$
+   If $u_{1x} \neq 0$, then $x_A(\alpha)$ determines $y_A(\alpha)$ on $P$ and $x_B(\beta)$ determines $y_B(\beta)$ on $Q$, so the $n$ bits of $X$ alone uniquely determine $(X, Y, Z)$ across $R$, giving $|R| \le 2^n \le 2^{\lfloor 4n/3 \rfloor}$. If $u_{1x} = 0$, then $u_{1y} \neq 0$, so the $n$ bits of $Y$ alone determine $(X, Y, Z)$, giving the same bound.
+4. **Squaring specialization and final cover bound.** For $S_n$ ($Y = X$, $m_A, m_B \in [n/3, 2n/3]$), setting $y = x$ in Step 1 collapses the cross-term identity to $2(x_{A1} - x_{A2})(x_{B1} - x_{B2}) = 0$, immediately forcing either $x_A$ constant on $P$ or $x_B$ constant on $Q$, so $|R| \le 2^{\lfloor 2n/3 \rfloor}$. Combining these per-rectangle limits with the $\le 2|E(C)|$ rectangle cover of Part A gives $(2^n - 1)^2 \le 2|E(C)| \cdot 2^{\lfloor 4n/3 \rfloor}$ for $M_n$ and $2^n \le 2|E(C)| \cdot 2^{\lfloor 2n/3 \rfloor}$ for $S_n$. $\square$
 
 ## 3.4 Sharpness, Lean 4 Verification, and Relation to Prior Work
 
