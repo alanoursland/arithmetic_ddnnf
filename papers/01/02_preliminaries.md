@@ -24,7 +24,7 @@ Representation hardness and search difficulty are easy to conflate if all experi
 
 - **Unconditioned compilation ($XY = Z$, Section 4):** All $2n$ output bits remain free, isolating universal circuit size, edge sharing, and variable-ordering effects.
 - **Partial output conditioning ($Z_S = a_S$, Section 5):** We fix $k \in \{0, \dots, 2n\}$ output bits of a balanced odd semiprime $a = pq$ from the low end (LSB-first), from the high end (MSB-first), or alternating from both ends (two-sided). Comparing schedules at the same $k$ separates compiled circuit size from top-down propagation effort.
-- **Fixed-target factoring ($XY = a$, Sections 6–7):** All $2n$ bits of $Z = a$ are fixed, optionally paired with range bounds—symmetry breaking ($2 \le X \le \lfloor\sqrt{a}\rfloor$), an $X$-window ($X \in [l, r]$), or a coupled hyperbola box ($X \in [l, r] \land Y \in [\lceil a/r \rceil, \lfloor a/l \rfloor]$)—first under local CNF propagation (Section 6) and then under `floor_sum` lattice exclusion (Section 7).
+- **Fixed-target factoring ($XY = a$, Sections 6–7):** All $2n$ bits of $Z = a$ are fixed, optionally paired with range bounds—symmetry breaking ($2 \le X \le \lfloor\sqrt{a}\rfloor$), an $X$-window ($X \in [l, r]$), or a coupled hyperbola box ($X \in [l, r] \land Y \in [\lceil a/r \rceil, \lfloor a/l \rfloor]$)—first under local CNF propagation (Section 6) and then under certified `floor_sum` dyadic-clause propagation and standalone lattice exclusion (Section 7).
 
 ## 2.4 Compilation Platform and Verification Stack
 
