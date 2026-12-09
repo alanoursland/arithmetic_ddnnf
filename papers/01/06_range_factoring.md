@@ -23,11 +23,11 @@ This encoding adds zero auxiliary variables, preserves parsimony identically, an
 
 ## 6.2 Empirical Results at $n = 10$ and $n = 12$
 
-We benchmark two balanced odd semiprimes—$n = 10$ ($613 \times 827 = 506{,}951$) and $n = 12$ ($2{,}311 \times 3{,}529 = 8{,}155{,}519$)—across four regimes (Table 5): unconstrained factoring, symmetry breaking (`sym_break_X`), an $X$-window (`x_window`), and a coupled `hyperbola_box`. We also compare interleaved LSB-first ordering (`interleaved_lsb`) against hybrid orders `msb_pref_k` that branch on the top $k$ bits of $X$ (or both $X$ and $Y$ in `msb_pref_3_xy`) before switching to LSB-first Hensel lifting.
+We benchmark two balanced odd semiprimes—$n = 10$ ($613 \times 827 = 506{,}951$) and $n = 12$ ($2{,}311 \times 3{,}529 = 8{,}155{,}519$)—across four range configurations (Table 5): unconstrained factoring, symmetry breaking (`sym_break_X`), an $X$-window (`x_window`), and a coupled `hyperbola_box`. We also compare interleaved LSB-first ordering (`interleaved_lsb`) against hybrid orders `msb_pref_k` that branch on the top $k$ bits of $X$ (or both $X$ and $Y$ in `msb_pref_3_xy`) before switching to LSB-first Hensel lifting.
 
 **Table 5.** Instance-specific CNF factoring at $n = 10$ ($506{,}951$) and $n = 12$ ($8{,}155{,}519$) with zero-auxiliary range comparators.
 
-| $n$ | Regime | Order | `oddX` | Time | Decisions | `dec / oddX` |
+| $n$ | Range Configuration | Order | `oddX` | Time | Decisions | `dec / oddX` |
 |---:|---|---|---:|---:|---:|---:|
 | 10 | `unconstrained` | `interleaved_lsb` | 512 | 3.22s | 421 | 0.822 |
 | 10 | `sym_break_X` ($2 \le X \le \lfloor\sqrt{a}\rfloor$) | `interleaved_lsb` | 355 | 2.57s | 297 | 0.837 |

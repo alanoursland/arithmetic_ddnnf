@@ -7,7 +7,7 @@
 
 ## Abstract (Sketch)
 
-Knowledge compilation into deterministic decomposable negation normal form (d-DNNF) enables tractable exact model counting, conditioning, and enumeration on a single reusable representation—raising the question of how integer arithmetic behaves under compilation, where multiplication ($XY = Z$) and factorization ($XY = a$) become symmetric conditioning queries on the same relation. We investigate this question theoretically and empirically across three regimes: universal compilation, partially conditioned compilation, and instance-specific factorization.
+Knowledge compilation into deterministic decomposable negation normal form (d-DNNF) enables tractable exact model counting, conditioning, and enumeration on a single reusable representation—raising the question of how integer arithmetic behaves under compilation, where multiplication ($XY = Z$) and factorization ($XY = a$) become symmetric conditioning queries on the same relation. We trace how integer multiplication behaves as the output $Z$ is progressively pinned down, moving from unconditioned universal compilation ($XY = Z$), through partial output conditioning, to fixed-target factorization ($XY = a$).
 
 First, we prove unconditional exponential wire lower bounds on *arbitrary* (unstructured, non-deterministic) DNNF representations of universal $n$-bit integer multiplication ($M_n : XY = Z$) and unsigned squaring ($S_n : X^2 = Z$), independent of auxiliary variables and encoding choice, via two complementary methods: (i) a direct wire-injection bridge to Jukna's Sidon-set theorem (2017) paired with a mod-4 inverse restriction for $M_n$, yielding $|E(C)| \ge 2^{n-3} = \Omega(2^n)$ for $M_n$ ($n \ge 3$) and $|E(C)| \ge 2^n = \Omega(2^n)$ for $S_n$ ($n \ge 1$); and (ii) an elementary integer-determinant rectangle bound on the full unconditioned relations via trace-local smoothness on $U$-essential certificates (eliminating global smoothing overhead), yielding sharp per-rectangle limits ($2^{\lfloor 4n/3 \rfloor}$ and $2^{\lfloor 2n/3 \rfloor}$) and explicit $\Omega(2^{2n/3})$ / $\Omega(2^{n/3})$ bounds for all $n \ge 1, 2$. Both proof families are machine-checked end-to-end in core Lean 4 without external libraries. Second, using parsimonious Boolean and native finite-domain (FD) encodings in ModeNexus, we contrast strictly linear ripple-carry addition ($20n - 3$ nodes) against universal schoolbook multiplication ($\approx 2.0 \cdot 4^n$ nodes) and show that radix-$2^b$ FD packing compresses fan-out without achieving sub-$4^n$ edge sharing. Third, sweeping $k = 0 \dots 2n$ fixed output bits reveals a sharp LSB–MSB asymmetry: LSB conditioning induces exact Hensel lifting via plain unit propagation ($2^{n-1} - 1$ decisions at $k = n$), whereas MSB conditioning suffers a $24\text{--}80\times$ search–representation gap driven by carry-chain blindness; two-sided conditioning minimizes model count according to the hyperbolic-strip law $2^{n-1} \ln(2^{2n}/A_{\text{mid}})$. Fourth, on instance-specific factoring ($n = 10, 12$) with zero-auxiliary range comparators, plain CNF propagation hits an exact $K - 1$ binary-tree floor (zero interior pruning inside the feasible hyperbola strip). Finally, we show analytically why deeper Hensel branching hurts geometric exclusion ($W(k) \propto \frac{1}{2} a^{1/3} 2^{k/3}$), and demonstrate a certified $k = 1$ odd-lattice `floor_sum` branch-and-bound filter that breaks the CNF floor cleanly, scaling to 56-bit semiprimes in pure Python with terminal-block counts tracking the continuous Poisson curvature heuristic $2^{-1/3}\Gamma(2/3)\,a^{1/3} \approx 1.075\,a^{1/3}$ (while documenting discrete-cutoff and curvature-skip sensitivity in a controlled audit).
 
@@ -27,15 +27,16 @@ First, we prove unconditional exponential wire lower bounds on *arbitrary* (unst
 ### 1. Introduction
 - **Reversible arithmetic via knowledge compilation:** Compiling $M_n(X, Y, Z)$ once supports multiplication, division, factoring, prefix divisor counting, and bounded divisor counting via conditioning.
 - **Counting vs. compiling:** Motivated by recent advances in exact model counting and algebraic/tensor-network `#SAT`, we examine the fundamental separation between *computing a count* and *materializing a reusable decomposable circuit*.
-- **Roadmap & summary of the three complexity regimes:**
-  1. Decomposable Boolean representation ($XY = Z$): $\Omega(2^{2n/3})$ proven wire floor, $\Theta(4^n)$ empirical ceiling.
-  2. Local logical propagation ($XY = a$ in CNF/FD DPLL): $\Theta(a^{1/2})$ floor inside the feasible hyperbola strip.
-  3. Global convex geometry ($k = 1$ odd-lattice `floor_sum`): $\Theta(a^{1/3} \log a)$ with exact curvature constant $1.075$.
+- **Roadmap & output-conditioning progression (Table 1):**
+  1. Unconditioned ($XY = Z$, $X^2 = Z$; §§3–4): $\Omega(2^n)$ proven wire floor, sharp $2^{\lfloor 4n/3 \rfloor}$ rectangle bound, $\Theta(4^n)$ empirical DPLL nodes.
+  2. Partially conditioned ($k$ bits of $Z$ fixed; §5): Exact LSB Hensel lifting vs. $24\text{--}80\times$ MSB carry-chain blowup.
+  3. Fixed target, local propagation ($XY = a$; §6): $\Theta(a^{1/2})$ ($K - 1$) floor inside feasible hyperbola windows.
+  4. Fixed target, lattice geometry ($XY = a$; §7): Certified $k = 1$ odd-lattice `floor_sum` exclusion at $\Theta(a^{1/3} \log a)$ intervals / $\Theta(a^{1/3})$ terminal blocks.
 
 ### 2. Preliminaries and Experimental Methodology
 - **DNNF, d-DNNF, smoothness, and size conventions:** Explicit distinction between edge size $|E(C)|$ and unbounded-fan-in node size $|V(C)|$.
 - **Parsimonious encodings & exact-`int` counting:** Why exact counting requires parsimony (1-to-1 extension to auxiliaries) and arbitrary-precision integer evaluation (`exact_conditioned_count`) rather than IEEE-754 float WMC.
-- **Three distinct workloads:** Universal ($XY = Z$), partially conditioned (subset of $Z$ fixed), and instance-specific ($XY = a$).
+- **Output-conditioning progression:** Unconditioned ($XY = Z$), partially conditioned (subset of $Z$ fixed), and fixed-target ($XY = a$).
 - **Experimental platform:** ModeNexus (`0.2.0`) Boolean (`compile_cnf`) and native finite-domain (`compile_fd`) compilers with cooperative `CompileControl` budgets (recording timeouts as data).
 
 ### 3. Exponential DNNF Lower Bounds for Universal Multiplication and Squaring
@@ -99,7 +100,7 @@ First, we prove unconditional exponential wire lower bounds on *arbitrary* (unst
   5. Verified Python runtime transcription of `floorSumSigned` and rigorous worst-/average-case bounds for the terminal-block curvature constant.
 
 ### 9. Conclusion
-- Crisp three-regime synthesis and unifying takeaway: variable-disjoint rectangles ($\Omega(2^n)$), local clause propagation ($\Theta(a^{1/2})$), and affine lattice floor sums ($\Theta(a^{1/3}\log a)$) each hit sharp, Lean-verified barriers against the bilinear coupling of $XY = Z$.
+- Synthesis along the free-$Z$ to fixed-$Z$ progression and unifying takeaway: variable-disjoint rectangles ($\Omega(2^n)$), local clause propagation ($\Theta(a^{1/2})$), and affine lattice floor sums ($\Theta(a^{1/3}\log a)$) each hit sharp, Lean-verified barriers against the bilinear coupling of $XY = Z$.
 
 ### Back-Matter (`10_llm_usage_statement.md`)
 - Unnumbered `# LLM Usage Statement` placed after Section 9 and before References.
@@ -114,7 +115,7 @@ First, we prove unconditional exponential wire lower bounds on *arbitrary* (unst
 
 ## Tables & Planned Figures
 
-- **Table 1 (§1):** Three-regime complexity overview.
+- **Table 1 (§1):** Four-stage progression of output-conditioning settings, reasoning mechanisms, and scaling barriers across Sections 3–7.
 - **Table 2 (§4.1):** Universal addition vs. multiplication scaling ($n = 2 \dots 8$), including `nodes / 4^n` convergence.
 - **Table 3 (§4.2):** `bool_cnf` vs. `fd_bin` vs. `fd_radix4` vs. `fd_radix8` at $n = 6$ (`nodes/4^n`, `edges/4^n`, time, decisions).
 - **Table 4 (§5):** Partial-$Z$ conditioning sweep at $n = 7$ ($k = 2 \dots 14$) comparing LSB-first, MSB-first, and two-sided schedules *(optional Figure 1 plot)*.

@@ -12,21 +12,19 @@ When stating circuit lower bounds, the size metric matters. Throughout this pape
 
 ## 2.2 Arithmetic Relations, Parsimony, and Exact Integer Counting
 
-We study three unsigned $n$-bit integer relations:
-
-- **Addition ($A_n$):** $X + Y = Z$ over $X, Y \in \{0, \dots, 2^n - 1\}$ and $Z \in \{0, \dots, 2^{n+1} - 1\}$ ($4^n$ models, $3n + 1$ variables).
-- **Multiplication ($M_n$):** $XY = Z$ over $X, Y \in \{0, \dots, 2^n - 1\}$ and $Z \in \{0, \dots, 2^{2n} - 1\}$ ($4^n$ models, $4n$ variables).
-- **Squaring ($S_n$):** $X^2 = Z$ over $X \in \{0, \dots, 2^n - 1\}$ and $Z \in \{0, \dots, 2^{2n} - 1\}$ ($2^n$ models, $3n$ variables).
+Our primary object of study is the unsigned $n$-bit **multiplication** relation
+$$M_n : XY = Z, \qquad X, Y \in \{0, \dots, 2^n - 1\},\; Z \in \{0, \dots, 2^{2n} - 1\} \quad (4^n \text{ models, } 4n \text{ variables}).$$
+Alongside $M_n$, Section 3 proves matching wire lower bounds for its diagonal restriction, unsigned $n$-bit **squaring** ($S_n : X^2 = Z$ over $X \in \{0, \dots, 2^n - 1\}$ and $Z \in \{0, \dots, 2^{2n} - 1\}$; $2^n$ models, $3n$ variables), while Section 4.1 uses unsigned $n$-bit **addition** ($A_n : X + Y = Z$ over $X, Y \in \{0, \dots, 2^n - 1\}$ and $Z \in \{0, \dots, 2^{n+1} - 1\}$; $4^n$ models, $3n + 1$ variables) as a constant-carry-width control baseline.
 
 In a compiled d-DNNF over $V \sqcup W$, exact model counting over $(X, Y, Z)$ matches model counting over the full circuit if and only if the encoding is *parsimonious*: every valid $(X, Y, Z)$ triple extends to a unique assignment of the auxiliary variables $W$. Our ripple-carry adder, schoolbook multiplier, radix-$2^b$ finite-domain multiplier, and zero-auxiliary range comparators are all strictly parsimonious, verified by exhaustive brute-force comparison at small widths. Because IEEE-754 double-precision floating point loses integer exactness above $2^{53}$, all model counts in our experiments are evaluated using exact arbitrary-precision integer arithmetic in a single $O(|C|)$ bottom-up pass over the smooth compiled circuit.
 
-## 2.3 Three Experimental Workloads
+## 2.3 Output-Conditioning Progression
 
-Representation hardness and search difficulty are easy to conflate if all experiments fix a single target number $a$. To keep them separate, every experiment in Sections 4–7 targets one of three workloads:
+Representation hardness and search difficulty are easy to conflate if all experiments fix a single target number $a$. To keep them separate, Sections 4–7 progressively pin down the output bits of $Z$:
 
-1. **Universal compilation ($XY = Z$):** All $2n$ output bits remain free. This measures circuit size, edge sharing, and variable-ordering effects directly.
-2. **Partially conditioned compilation ($Z_S = a_S$):** We fix $k \in \{0, \dots, 2n\}$ output bits of a balanced odd semiprime $a = pq$ under three schedules—least-significant bits first (LSB-first), most-significant bits first (MSB-first), and alternating both ends (two-sided). Comparing schedules at the same $k$ separates circuit size from propagation difficulty.
-3. **Instance-specific factoring ($XY = a$ with range bounds):** All $2n$ bits of $Z = a$ are fixed, optionally paired with symmetry breaking ($2 \le X \le \lfloor\sqrt{a}\rfloor$), an $X$-window ($X \in [l, r]$), or a coupled hyperbola box ($X \in [l, r] \land Y \in [\lceil a/r \rceil, \lfloor a/l \rfloor]$).
+- **Unconditioned compilation ($XY = Z$, Section 4):** All $2n$ output bits remain free, isolating universal circuit size, edge sharing, and variable-ordering effects.
+- **Partial output conditioning ($Z_S = a_S$, Section 5):** We fix $k \in \{0, \dots, 2n\}$ output bits of a balanced odd semiprime $a = pq$ from the low end (LSB-first), from the high end (MSB-first), or alternating from both ends (two-sided). Comparing schedules at the same $k$ separates compiled circuit size from top-down propagation effort.
+- **Fixed-target factoring ($XY = a$, Sections 6–7):** All $2n$ bits of $Z = a$ are fixed, optionally paired with range bounds—symmetry breaking ($2 \le X \le \lfloor\sqrt{a}\rfloor$), an $X$-window ($X \in [l, r]$), or a coupled hyperbola box ($X \in [l, r] \land Y \in [\lceil a/r \rceil, \lfloor a/l \rfloor]$)—first under local CNF propagation (Section 6) and then under `floor_sum` lattice exclusion (Section 7).
 
 ## 2.4 Compilation Platform and Verification Stack
 
