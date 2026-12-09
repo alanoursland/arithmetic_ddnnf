@@ -289,3 +289,81 @@ def count_divisors_in_range(
         stop_after_first=False,
     )
     return len(divisors), stats
+
+
+def generate_dyadic_floorsum_clauses(
+    a: int,
+    n: int,
+    x_vars: Tuple[int, ...],
+    box_lo: int,
+    box_hi: int,
+    max_prefix_bits: int,
+    curvature_skip_threshold: int = 8,
+) -> Tuple[List[Tuple[int, ...]], dict[str, int]]:
+    """Emit Lean-certified dyadic MSB prefix blocking clauses wherever ``B(t0, t1) == 0``.
+
+    A prefix ``P`` of length ``p`` in ``1..max_prefix_bits`` fixes the top ``p`` bits
+    ``(x_{n-1}, ..., x_{n-p}) = P`` and covers ``X in [P * 2^(n-p), (P + 1) * 2^(n-p) - 1]``.
+    Whenever ``certified_odd_divisor_upper_bound(a, t0, t1) == 0`` on the odd
+    candidates in that dyadic sub-interval intersected with ``[box_lo, box_hi]``,
+    this function emits the ``p``-literal blocking clause excluding that MSB prefix.
+    """
+    clauses: List[Tuple[int, ...]] = []
+    stats = {
+        "dyadic_tested": 0,
+        "dyadic_pruned": 0,
+        "dyadic_skipped": 0,
+        "odd_candidates_pruned": 0,
+    }
+
+    stack: List[Tuple[int, int]] = [(0, 0)]
+    while stack:
+        pref_val, p = stack.pop()
+        shift = n - p
+        sub_lo = pref_val << shift
+        sub_hi = ((pref_val + 1) << shift) - 1
+
+        lo = max(box_lo, sub_lo, 3)
+        hi = min(box_hi, sub_hi)
+        if lo % 2 == 0:
+            lo += 1
+        if hi % 2 == 0:
+            hi -= 1
+        if lo > hi:
+            continue
+
+        t0 = (lo - 1) >> 1
+        t1 = (hi - 1) >> 1
+        width = t1 - t0 + 1
+
+        if p > 0:
+            tm = (t0 + t1) >> 1
+            dm = 2 * tm + 1
+            skip = (
+                curvature_skip_threshold > 0
+                and p < max_prefix_bits
+                and a * (width ** 3) > curvature_skip_threshold * (dm ** 3)
+            )
+            if skip:
+                stats["dyadic_skipped"] += 1
+            else:
+                stats["dyadic_tested"] += 1
+                if certified_odd_divisor_upper_bound(a, t0, t1) == 0:
+                    stats["dyadic_pruned"] += 1
+                    stats["odd_candidates_pruned"] += width
+                    clause = tuple(
+                        (
+                            -x_vars[n - 1 - j]
+                            if ((pref_val >> (p - 1 - j)) & 1)
+                            else x_vars[n - 1 - j]
+                        )
+                        for j in range(p)
+                    )
+                    clauses.append(clause)
+                    continue
+
+        if p < max_prefix_bits:
+            stack.append(((pref_val << 1) | 1, p + 1))
+            stack.append(((pref_val << 1) | 0, p + 1))
+
+    return clauses, stats

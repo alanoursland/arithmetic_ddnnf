@@ -7,6 +7,7 @@ from .floor_sum import (
     find_divisors_in_range,
     floor_sum,
     floor_sum_signed,
+    generate_dyadic_floorsum_clauses,
 )
 
 __all__ = [
@@ -16,4 +17,5 @@ __all__ = [
     "find_divisors_in_range",
     "floor_sum",
     "floor_sum_signed",
+    "generate_dyadic_floorsum_clauses",
 ]

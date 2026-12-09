@@ -12,6 +12,7 @@ from arithmetic_ddnnf.geometry import (
     count_divisors_in_range,
     find_divisors_in_range,
     floor_sum_signed,
+    generate_dyadic_floorsum_clauses,
 )
 
 
@@ -77,3 +78,26 @@ def test_subinterval_queries_and_stop_after_first() -> None:
     # stop_after_first
     first, _ = find_divisors_in_range(a, 2, math.isqrt(a), stop_after_first=True)
     assert first == [2311]
+
+
+def test_dyadic_floorsum_clauses_preserve_all_divisors() -> None:
+    x_vars = tuple(range(1, 13))  # 12-bit X (x_vars[0] = LSB, x_vars[11] = MSB)
+    a = 3 * 5 * 7 * 11 * 13 * 17 * 23  # 5,870,865
+    box_lo, box_hi = 1434, 2422
+    clauses, stats = generate_dyadic_floorsum_clauses(
+        a, 12, x_vars, box_lo, box_hi, max_prefix_bits=9, curvature_skip_threshold=8
+    )
+    assert stats["dyadic_pruned"] == len(clauses) > 0
+
+    def _satisfies_all(x_val: int) -> bool:
+        for cl in clauses:
+            if not any(
+                ((x_val >> (abs(lit) - 1)) & 1) == (1 if lit > 0 else 0)
+                for lit in cl
+            ):
+                return False
+        return True
+
+    for x_val in range(box_lo, box_hi + 1):
+        if a % x_val == 0:
+            assert _satisfies_all(x_val), f"valid divisor {x_val} was falsely blocked"

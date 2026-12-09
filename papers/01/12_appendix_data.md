@@ -85,9 +85,15 @@ On conditioned workloads (Section 5.4), Table B.4 compares singleton-only FD pro
 | 9 | `fd_bin` | `full_z` | `interleaved` | 208 (0.79s) | 208 (0.31s) | 2 / 308 / 469 |
 | 9 | `fd_radix8` | `full_z` | `interleaved` | 333 (4.06s) | **37 (0.40s)** | 2 / 80 / 109 |
 
-## B.5 Unguarded `floor_sum` Scaling and Curvature-Constant Sensitivity Audit (Sections 7.4–7.5)
+## B.5 Unguarded `floor_sum` Scaling and Curvature-Constant Sensitivity Audit (Section 7.4)
 
-Table B.5a reports the unguarded $k = 1$ `floor_sum` sweep ($L = 4$, curvature skip disabled $C = 0$) from 16 to 44 product bits, showing linear growth of $\text{tested} / a^{1/3}$ in $\log a$ ($+0.67$ to $+0.73$ per $+4$ product bits). Table B.5b reports the 48-bit leaf-cutoff sensitivity sweep across three prime-ratio families ($65{:}85$ with $a = 10{,}905{,}241 \times 14{,}260{,}643$, $57{:}91$ with $a = 9{,}563{,}017 \times 15{,}267{,}271$, and $73{:}97$ with $a = 12{,}247{,}369 \times 16{,}273{,}919$, all at $C = 8$) alongside the 44-bit and 56-bit curvature-skip controls ($C = 8$ vs. $C = 0$ at $L = 24$).
+Table B.5a reports the unguarded $k = 1$ `floor_sum` sweep ($L = 4$, curvature skip disabled $C = 0$) from 16 to 44 product bits, showing linear growth of $\text{tested} / a^{1/3}$ in $\log a$ ($+0.67$ to $+0.73$ per $+4$ product bits).
+
+To understand why the number of terminal direct-check blocks $D = T + S - 2P + 1$ scales near $a^{1/3}$ largely independently of the leaf cutoff $L$, one can model surviving parent blocks of width $2L$ odd candidates around $x$ by a continuous Poisson lattice-point occupancy heuristic with mean sliver area $\lambda(x) \approx 4aL^3 / x^3$, giving
+
+$$D \;\approx\; \frac{1}{2L}\int_0^\infty \bigl(1 - e^{-4aL^3/x^3}\bigr)\,dx \;=\; 2^{-1/3}\Gamma(2/3)\,a^{1/3} \;\approx\; 1.0748\,a^{1/3},$$
+
+where $L$ cancels to leading order under $u = 4aL^3 / x^3$. Table B.5b tests whether $1.0748$ acts as an exact asymptotic constant under discrete algorithmic parameters by sweeping $L \in \{4, 8, 16, 24, 32, 48\}$ across three 48-bit prime-ratio families ($65{:}85$ with $a = 10{,}905{,}241 \times 14{,}260{,}643$, $57{:}91$ with $a = 9{,}563{,}017 \times 15{,}267{,}271$, and $73{:}97$ with $a = 12{,}247{,}369 \times 16{,}273{,}919$, all at $C = 8$) alongside 44-bit and 56-bit curvature-skip controls ($C = 8$ vs. $C = 0$ at $L = 24$). Across $L$, $D / a^{1/3}$ shifts from $0.96\text{--}0.99$ ($L = 4$) to $1.04\text{--}1.07$ ($L = 24\text{--}48$) with flat dyadic-level plateaus; disabling the curvature skip guard ($C = 0$) at 56 bits lowers $D / a^{1/3}$ from $1.0703$ to $1.0637$ (a shift of $0.0066$, larger than the $0.0045$ gap to $1.0748$). Thus $2^{-1/3}\Gamma(2/3) \approx 1.0748$ serves strictly as a heuristic scale rather than an exact discrete constant.
 
 **Table B.5a.** Unguarded $k = 1$ `floor_sum` scaling across 16–44 product bits ($L = 4, C = 0$).
 
