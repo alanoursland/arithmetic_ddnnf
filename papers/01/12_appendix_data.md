@@ -2,7 +2,7 @@
 
 # Appendix B. Extended Experimental Tables
 
-This appendix provides the complete empirical sweeps referenced in Sections 3, 5, and 7 so that all quantitative claims can be inspected directly within the paper.
+This appendix provides the complete empirical sweeps referenced in Sections 3, 4, 5, and 7 so that all quantitative claims can be inspected directly within the paper.
 
 ## B.1 Exhaustive Balanced-Partition Rectangle Sharpness Audit (Section 3.4)
 
@@ -59,9 +59,11 @@ Table B.3 compares default LSB-to-MSB branching (`interleaved_lsb`), MSB-to-LSB 
 | 7 | 12 | 2 | 213 / 282 / 222 / 0.49s | 213 / 280 / 901 / 1.79s | *timeout* (3,938 dec) |
 | 7 | 14 | 2 | 213 / 281 / 52 / 0.12s | 213 / 272 / 356 / 0.63s | 3,741 / 9.21s |
 
-## B.4 Finite-Domain Partial-$Z$ and Full-$Z$ Propagation Ablation (Section 5.4)
+## B.4 Finite-Domain Propagation Ablation: Singleton-FD Versus Signed-CNF (Sections 4.2 and 5.4)
 
-Table B.4 compares singleton-only FD propagation (`Singleton-FD BCP`) against signed-CNF domain-narrowing propagation (`Signed-CNF BCP`) across $n = 6$ ($Z = 2{,}183$), $n = 8$ ($Z = 29{,}999$), and $n = 9$ ($Z = 122{,}767 = 263 \times 467$) on midpoint LSB conditioning (`lsb_mid`, $k = n$), midpoint MSB conditioning (`msb_mid`, $k = n$), and full-$Z$ factoring (`full_z`, $k = 2n$) with a 12s budget.
+On universal $M_6$ compilation (Section 4.2, 15s budget), singleton-FD BCP and signed-CNF domain-narrowing BCP explore the exact same decision counts across all configurations (2,876 on `fd_bin` `interleaved`, 3,666 on `fd_bin` `dtree`, 8,121 on `fd_bin` `minfill`, 1,232 on `fd_radix4` `interleaved`, and 550 on `fd_radix8` `interleaved`), while variable-indexed bitmask clause indexing reduces wall-clock runtime from 1.62s to 1.12s (`fd_bin` `interleaved`), 1.90s to 1.76s (`fd_bin` `dtree`), 6.92s to 3.94s (`fd_bin` `minfill`), 3.70s to 1.71s (`fd_radix4`), 2.09s to 1.25s (`fd_radix8`), and rescues `fd_radix8` `minfill` from a $>15$s timeout down to 3.41s (6,679 decisions).
+
+On conditioned workloads (Section 5.4), Table B.4 compares singleton-only FD propagation (`Singleton-FD BCP`) against signed-CNF domain-narrowing propagation (`Signed-CNF BCP`) across $n = 6$ ($Z = 2{,}183$), $n = 8$ ($Z = 29{,}999$), and $n = 9$ ($Z = 122{,}767 = 263 \times 467$) on midpoint LSB conditioning (`lsb_mid`, $k = n$), midpoint MSB conditioning (`msb_mid`, $k = n$), and full-$Z$ factoring (`full_z`, $k = 2n$) with a 12s budget: signed-CNF domain narrowing cuts LSB and full-$Z$ decisions by $5\times\text{--}9\times$ ($3.9\times\text{--}10.3\times$ faster), whereas MSB decision counts remain identical under both schemes.
 
 **Table B.4.** Finite-domain compilation under singleton-FD BCP versus signed-CNF domain-narrowing BCP (12s budget).
 

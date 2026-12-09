@@ -2,7 +2,7 @@
 
 # 4. Universal Compilation: Addition Versus Multiplication and Finite-Domain Encodings
 
-Theorem 1 proves that any DNNF for $n$-bit multiplication requires $\Omega(2^n)$ wires, while a trivial table enumerating all pairs $(X, Y)$ has size $\Theta(4^n)$. In this section we measure where top-down DPLL d-DNNF compilation lands between those two limits across ripple-carry addition, schoolbook Boolean multiplication, and native radix-$2^b$ finite-domain (FD) block encodings.
+Section 3 showed that any decomposable circuit for $n$-bit multiplication needs at least $2^{n-3}$ wires. At the other extreme, there are $4^n$ pairs of $n$-bit inputs $(X, Y)$, so simply listing every multiplication problem in a lookup table takes $\Theta(4^n)$ space. Where does an actual d-DNNF compiler land between $2^n$ and $4^n$? For addition, the compiler reuses carry states across bit positions and builds a tiny circuit of $20n - 3$ nodes. For schoolbook multiplication, almost no reuse occurs: the compiled circuit grows at the full $\Theta(4^n)$ lookup-table rate. Grouping bits into base-4 or base-8 chunks (finite-domain limbs) does not uncover hidden sharing either—it only widens the branches of the tree. Standard multiplier encodings thus sit all the way at the $4^n$ ceiling, leaving open whether any alternative encoding can get closer to the $2^n$ lower bound.
 
 ## 4.1 Addition Control Case Versus Schoolbook Multiplication
 
@@ -26,22 +26,18 @@ Universal schoolbook multiplication $M_n : XY = Z$ behaves very differently. Nor
 
 ## 4.2 Native Finite-Domain and Radix-$2^b$ Block Encodings
 
-A natural question is whether packing $b$ adjacent bits into a single radix-$2^b$ limb ($r = 4$ or $r = 8$) exposes coarser algebraic sharing or reduces compiled size below $\Theta(4^n)$. To test this cleanly, we benchmark four parsimonious encodings of $M_6$ ($4^6 = 4{,}096$ models): Boolean CNF (`bool_cnf`), an identical domain-2 FD translation (`fd_bin`), radix-4 limbs (`fd_radix4`, $L = 3$ limbs), and radix-8 limbs (`fd_radix8`, $L = 2$ limbs). Table 3 compares both finite-domain propagation modes—singleton-FD BCP versus signed-CNF domain-narrowing BCP with variable-indexed clause bitmasks.
+A natural question is whether packing $b$ adjacent bits into a single radix-$2^b$ limb ($r = 4$ or $r = 8$) exposes coarser algebraic sharing or reduces compiled size below $\Theta(4^n)$. To test this cleanly, we benchmark four parsimonious encodings of $M_6$ ($4^6 = 4{,}096$ models) under signed-CNF domain-narrowing BCP (Table 3; see Appendix B.4 for the comparison against singleton-only FD propagation): Boolean CNF (`bool_cnf`), an identical domain-2 FD translation (`fd_bin`), radix-4 limbs (`fd_radix4`, $L = 3$ limbs), and radix-8 limbs (`fd_radix8`, $L = 2$ limbs).
 
-**Table 3.** Universal 6-bit multiplication ($M_6$, $4^6 = 4{,}096$ models) across Boolean and native radix-$2^b$ finite-domain encodings under singleton-FD BCP versus signed-CNF domain-narrowing BCP (15s budget).
+**Table 3.** Universal 6-bit multiplication ($M_6$, $4^6 = 4{,}096$ models) across Boolean and native radix-$2^b$ finite-domain encodings under signed-CNF domain-narrowing BCP (15s budget).
 
-| Family | Strategy | Vars / Cl | Singleton-FD Time (Dec) | Signed-CNF Time (Dec) | Nodes (`nodes/4^n`) | Edges (`edges/4^n`) |
+| Family | Strategy | Vars / Cl | Time | Decisions | Nodes (`nodes/4^n`) | Edges (`edges/4^n`) |
 |---|---|---:|---:|---:|---:|---:|
-| `bool_cnf` | `interleaved` | 108 / 486 | 1.85s (2,876) | 2.60s (2,876) | 8,845 (2.159) | 86,915 (21.219) |
-| `fd_bin` | `interleaved` | 108 / 486 | 1.62s (2,876) | **1.12s** (2,876) | 8,845 (2.159) | 86,915 (21.219) |
-| `fd_bin` | `dtree` | 108 / 486 | 1.90s (3,666) | 1.76s (3,666) | 8,713 (2.127) | 97,807 (23.879) |
-| `fd_bin` | `minfill` | 108 / 486 | 6.92s (8,121) | **3.94s** (8,121) | 8,568 (2.092) | 94,536 (23.080) |
-| `fd_radix4` | `interleaved` | 56 / 878 | 3.70s (1,232) | **1.71s** (1,232) | 5,750 (1.404) | 115,974 (28.314) |
-| `fd_radix8` | `interleaved` | 22 / 1,234 | 2.09s (550) | **1.25s** (550) | **4,724 (1.153)** | 58,735 (14.340) |
-| `fd_radix8` | `minfill` | 22 / 1,234 | *timeout (>15s)* | **3.41s** (6,679) | 6,407 (1.564) | **45,503 (11.109)** |
+| `bool_cnf` | `interleaved` | 108 / 486 | 2.60s | 2,876 | 8,845 (2.159) | 86,915 (21.219) |
+| `fd_bin` | `interleaved` | 108 / 486 | **1.12s** | 2,876 | 8,845 (2.159) | 86,915 (21.219) |
+| `fd_bin` | `dtree` | 108 / 486 | 1.76s | 3,666 | 8,713 (2.127) | 97,807 (23.879) |
+| `fd_bin` | `minfill` | 108 / 486 | 3.94s | 8,121 | 8,568 (2.092) | 94,536 (23.080) |
+| `fd_radix4` | `interleaved` | 56 / 878 | 1.71s | 1,232 | 5,750 (1.404) | 115,974 (28.314) |
+| `fd_radix8` | `interleaved` | 22 / 1,234 | 1.25s | 550 | **4,724 (1.153)** | 58,735 (14.340) |
+| `fd_radix8` | `minfill` | 22 / 1,234 | 3.41s | 6,679 | 6,407 (1.564) | **45,503 (11.109)** |
 
-*(Because `bool_cnf` uses the unchanged Boolean engine in both runs, its 1.85 s $\to$ 2.60 s shift reflects cross-session wall-clock variance; within-session ratios and deterministic node, edge, and decision counts are the primary comparisons.)*
-
-On identical binary CNF (`fd_bin`), Table 3 shows that the FD engine produces node-for-node identical circuits (8,845 nodes, 86,915 edges) while running 12%–18% faster than `bool_cnf` in the first session (1.62 s vs. 1.85 s) and $2.3\times$ faster with bitmask clause indexing (1.12 s vs. 2.60 s), and domain-agnostic `dtree` beats `minfill` by $2.2\times\text{--}3.6\times$ without hand-crafted ordering. Tracking $\text{edges} / 4^n$ alongside $\text{nodes} / 4^n$ also provides an essential guardrail against misreading fan-out compression as genuine sharing: on `fd_radix4`, $\text{nodes} / 4^n$ drops from 2.16 to 1.40 purely because each decision node branches 4 ways instead of 2, while $\text{edges} / 4^n$ actually *increases* from 21.2 to 28.3. On `fd_radix8` ($L = 2$ limbs), both $\text{nodes} / 4^n$ (1.15) and $\text{edges} / 4^n$ (14.34, or 11.11 under `minfill`) drop only because each leaf conjunction references 22 limb variables instead of 108 bits; decision counts still follow the unshared tree $(r^{2L} - 1)/(r - 1)$.
-
-More broadly, these measurements leave a wide gap between our unconditional lower bound ($\Omega(2^n)$ wires) and schoolbook DPLL compilation ($\Theta(4^n)$). Whether alternative algebraic encodings—such as Chinese Remainder Theorem or Karatsuba decompositions—can compile $M_n$ into strictly sub-$4^n$ d-DNNFs remains open.
+On identical binary CNF (`fd_bin`), Table 3 shows that the FD engine produces node-for-node identical circuits (8,845 nodes, 86,915 edges) while running $2.3\times$ faster than `bool_cnf` via bitmask clause indexing (1.12 s vs. 2.60 s), and domain-agnostic `dtree` beats `minfill` by $2.2\times$ without hand-crafted ordering. Crucially, tracking $\text{edges} / 4^n$ alongside $\text{nodes} / 4^n$ prevents misreading fan-out compression as subcircuit sharing: on `fd_radix4`, $\text{nodes} / 4^n$ drops from 2.16 to 1.40 purely because each decision node branches 4 ways instead of 2, while $\text{edges} / 4^n$ actually *increases* from 21.2 to 28.3. On `fd_radix8` ($L = 2$ limbs), both $\text{nodes} / 4^n$ (1.15) and $\text{edges} / 4^n$ (14.34, or 11.11 under `minfill`) drop only because each leaf conjunction references 22 limb variables instead of 108 bits; decision counts still follow the unshared tree $(r^{2L} - 1)/(r - 1)$.
