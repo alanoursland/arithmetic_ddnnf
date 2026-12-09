@@ -27,7 +27,8 @@
       "edges": 300,
       "decisions": 112,
       "dec_per_odd_x": 0.982,
-      "model_count": 1
+      "model_count": 1,
+      "dag_isomorphic_to_plain_msbp": null
     },
     {
       "case": "semiprime_n10",
@@ -56,7 +57,8 @@
       "edges": 300,
       "decisions": 113,
       "dec_per_odd_x": 0.991,
-      "model_count": 1
+      "model_count": 1,
+      "dag_isomorphic_to_plain_msbp": null
     },
     {
       "case": "semiprime_n10",
@@ -85,7 +87,8 @@
       "edges": 300,
       "decisions": 17,
       "dec_per_odd_x": 0.149,
-      "model_count": 1
+      "model_count": 1,
+      "dag_isomorphic_to_plain_msbp": true
     },
     {
       "case": "semiprime_n12",
@@ -114,7 +117,8 @@
       "edges": 432,
       "decisions": 512,
       "dec_per_odd_x": 0.998,
-      "model_count": 1
+      "model_count": 1,
+      "dag_isomorphic_to_plain_msbp": null
     },
     {
       "case": "semiprime_n12",
@@ -143,7 +147,8 @@
       "edges": 432,
       "decisions": 512,
       "dec_per_odd_x": 0.998,
-      "model_count": 1
+      "model_count": 1,
+      "dag_isomorphic_to_plain_msbp": null
     },
     {
       "case": "semiprime_n12",
@@ -172,7 +177,8 @@
       "edges": 432,
       "decisions": 28,
       "dec_per_odd_x": 0.055,
-      "model_count": 1
+      "model_count": 1,
+      "dag_isomorphic_to_plain_msbp": true
     },
     {
       "case": "composite6_n12",
@@ -201,7 +207,8 @@
       "edges": 2868,
       "decisions": 490,
       "dec_per_odd_x": 0.992,
-      "model_count": 8
+      "model_count": 8,
+      "dag_isomorphic_to_plain_msbp": null
     },
     {
       "case": "composite6_n12",
@@ -230,7 +237,8 @@
       "edges": 3002,
       "decisions": 493,
       "dec_per_odd_x": 0.998,
-      "model_count": 8
+      "model_count": 8,
+      "dag_isomorphic_to_plain_msbp": null
     },
     {
       "case": "composite6_n12",
@@ -259,7 +267,8 @@
       "edges": 3002,
       "decisions": 54,
       "dec_per_odd_x": 0.109,
-      "model_count": 8
+      "model_count": 8,
+      "dag_isomorphic_to_plain_msbp": true
     }
   ],
   "trial_div_vs_floorsum": [

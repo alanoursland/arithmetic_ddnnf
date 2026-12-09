@@ -53,6 +53,25 @@ def odd_count_in_range(lo: int, hi: int) -> int:
     return 0 if first > last else (last - first) // 2 + 1
 
 
+def canonical_circuit_dag(circuit: Any) -> Any:
+    """Return a canonical structural representation of a ModeNexus Circuit DAG."""
+    memo: Dict[int, Any] = {}
+
+    def _visit(nid: int) -> Any:
+        if nid in memo:
+            return memo[nid]
+        kind = circuit.kinds[nid]
+        ch = circuit.children[nid]
+        if ch:
+            res: Any = (kind, circuit.lits[nid], tuple(sorted(_visit(c) for c in ch)))
+        else:
+            res = (kind, circuit.lits[nid])
+        memo[nid] = res
+        return res
+
+    return _visit(circuit.root)
+
+
 def python_trial_division_full_sweep(a: int, lo: int, hi: int) -> List[int]:
     """Plain Python full-window modulo sweep (no early stopping, matching #SAT)."""
     found: List[int] = []
@@ -112,6 +131,7 @@ def main() -> None:
 
         # Max prefix bits = n - 3 -> leaf dyadic buckets have at most 2^2 = 4 odd candidates
         p_max = n - 3
+        plain_msbp_canon: Any = None
 
         for mode, ord_p in [("plain_msb3", 3), ("plain_msbp", p_max), ("hybrid_floorsum", p_max)]:
             enc = base_enc.with_unit_evidence(ev_z)
@@ -146,6 +166,13 @@ def main() -> None:
             mc = model_count(res.circuit) if res.circuit is not None else None
             assert mc == expected_mc, f"{label} {mode}: expected {expected_mc} models, got {mc}"
 
+            dag_iso: Any = None
+            if mode == "plain_msbp" and res.circuit is not None:
+                plain_msbp_canon = canonical_circuit_dag(res.circuit)
+            elif mode == "hybrid_floorsum" and res.circuit is not None:
+                dag_iso = canonical_circuit_dag(res.circuit) == plain_msbp_canon
+                assert dag_iso, f"{label}: hybrid circuit DAG differed from plain_msbp"
+
             decisions = res.stats.decisions if res.stats else None
             row = {
                 "case": label,
@@ -166,6 +193,7 @@ def main() -> None:
                 "decisions": decisions,
                 "dec_per_odd_x": round(decisions / odd_x, 3) if decisions is not None else None,
                 "model_count": mc,
+                "dag_isomorphic_to_plain_msbp": dag_iso,
             }
             hybrid_rows.append(row)
             print(
