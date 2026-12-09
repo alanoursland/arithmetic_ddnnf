@@ -1,0 +1,118 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\setlength{\emergencystretch}{1.5em}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{url}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black
+]{hyperref}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem*{theorem*}{Theorem}
+\newtheorem*{lemma*}{Lemma}
+\newtheorem*{proposition*}{Proposition}
+
+% Lean 4 listing configuration (supports UTF-8 Lean symbols under pdflatex)
+\definecolor{leanbg}{RGB}{248,249,251}
+\definecolor{leanframe}{RGB}{215,220,228}
+\definecolor{leankw}{RGB}{0,51,153}
+\definecolor{leancomment}{RGB}{90,110,100}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={
+    inductive,structure,where,def,theorem,let,in,if,then,else,
+    fun,by,have,rw,at,exact,omega,termination_by,Prop,Type,Nat,Int,Bool,Fin,List,Sum,True,true,false
+  },
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+}
+
+\lstdefinestyle{leanstyle}{
+  language=Lean4,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\bfseries\color{leankw},
+  commentstyle=\itshape\color{leancomment},
+  backgroundcolor=\color{leanbg},
+  frame=single,
+  rulecolor=\color{leanframe},
+  framesep=5pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=8pt,
+  belowskip=8pt,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  showstringspaces=false,
+  extendedchars=true,
+  literate=
+    {→}{{$\to$}}1
+    {↔}{{$\leftrightarrow$}}1
+    {∀}{{$\forall$}}1
+    {∃}{{$\exists$}}1
+    {∈}{{$\in$}}1
+    {¬}{{$\neg$}}1
+    {∧}{{$\land$}}1
+    {≤}{{$\le$}}1
+    {≥}{{$\ge$}}1
+    {⟨}{{$\langle$}}1
+    {⟩}{{$\rangle$}}1
+    {⊕}{{$\oplus$}}1
+    {∣}{{$\mid$}}1
+    {σ}{{$\sigma$}}1
+    {τ}{{$\tau$}}1
+    {Ω}{{$\Omega$}}1
+}
+
+\title{\textbf{On the Knowledge-Compilation Complexity of Integer Multiplication:\\
+Exponential DNNF Lower Bounds, Propagation Asymmetries, and Geometric Exclusion}}
+\author{Alan Oursland}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\input{00_abstract}
+\input{01_introduction}
+\input{02_preliminaries}
+\input{03_dnnf_lower_bounds}
+\input{04_universal_compilation}
+\input{05_partial_conditioning}
+\input{06_range_factoring}
+\input{07_geometric_exclusion}
+\input{08_discussion}
+\input{09_conclusion}
+\input{10_llm_usage_statement}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\appendix
+\renewcommand{\thetable}{\Alph{section}.\arabic{table}}
+\renewcommand{\theHtable}{\Alph{section}.\arabic{table}}
+\setcounter{table}{0}
+\input{11_appendix_lean}
+
+\setcounter{table}{0}
+\input{12_appendix_data}
+
+\end{document}

@@ -254,7 +254,7 @@ def build_fig2_geometry_and_scaling() -> None:
     ts_block = [t0 + (t1 - t0) * i / N_steps for i in range(N_steps + 1)]
     poly_sandwich = (
         [(sx_a(t), sy_a(U_line(t))) for t in ts_block]
-        + [(sx_a(t), sy_a(L_line(t))) for t in reversed(ts_block)]
+        + [(sx_a(t), sy_a(max(L_line(t), y_min))) for t in reversed(ts_block)]
     )
     svg.append(
         '<polygon points="'
@@ -264,7 +264,7 @@ def build_fig2_geometry_and_scaling() -> None:
 
     poly_strip = (
         [(sx_a(t), sy_a(f_curve(t))) for t in ts_block]
-        + [(sx_a(t), sy_a(g_curve(t))) for t in reversed(ts_block)]
+        + [(sx_a(t), sy_a(max(g_curve(t), y_min))) for t in reversed(ts_block)]
     )
     svg.append(
         '<polygon points="'
@@ -273,8 +273,10 @@ def build_fig2_geometry_and_scaling() -> None:
     )
 
     ts_full = [1.75 + (6.25 - 1.75) * i / 80 for i in range(81)]
+    # Also clip g_curve to stay inside the plot box (y >= y_min)
+    ts_full_g = [t for t in ts_full if g_curve(t) >= y_min]
     d_f = " ".join(f"{'M' if i == 0 else 'L'}{sx_a(t):.1f},{sy_a(f_curve(t)):.1f}" for i, t in enumerate(ts_full))
-    d_g = " ".join(f"{'M' if i == 0 else 'L'}{sx_a(t):.1f},{sy_a(g_curve(t)):.1f}" for i, t in enumerate(ts_full))
+    d_g = " ".join(f"{'M' if i == 0 else 'L'}{sx_a(t):.1f},{sy_a(g_curve(t)):.1f}" for i, t in enumerate(ts_full_g))
     svg.append(f'<path d="{d_f}" fill="none" stroke="#08519c" stroke-width="2.0"/>')
     svg.append(f'<path d="{d_g}" fill="none" stroke="#2b8cbe" stroke-width="1.8"/>')
 
@@ -283,9 +285,11 @@ def build_fig2_geometry_and_scaling() -> None:
         f'x2="{sx_a(t1):.1f}" y2="{sy_a(U_line(t1)):.1f}" '
         f'stroke="#b2182b" stroke-width="2.2" stroke-dasharray="6,3"/>'
     )
+    # Clip tangent line segment [t0, t1] so it stays strictly inside the plot box (y >= y_min)
+    t_end_L = t1 if L_line(t1) >= y_min else tm + (y_min - gm) / slope_L
     svg.append(
         f'<line x1="{sx_a(t0):.1f}" y1="{sy_a(L_line(t0)):.1f}" '
-        f'x2="{sx_a(t1):.1f}" y2="{sy_a(L_line(t1)):.1f}" '
+        f'x2="{sx_a(t_end_L):.1f}" y2="{sy_a(L_line(t_end_L)):.1f}" '
         f'stroke="#1b7837" stroke-width="2.2" stroke-dasharray="5,3"/>'
     )
 
@@ -302,7 +306,7 @@ def build_fig2_geometry_and_scaling() -> None:
     svg.append(f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{pw:.1f}" height="{ph:.1f}" fill="none" stroke="#333" stroke-width="1.1"/>')
 
     svg.append(f'<text x="{sx_a(3.45):.1f}" y="{sy_a(U_line(3.45)) - 9:.1f}" font-size="11" font-weight="bold" fill="#b2182b">Secant U(t) &gt;= f(t)</text>')
-    svg.append(f'<text x="{sx_a(2.12):.1f}" y="{sy_a(L_line(2.12)) + 16:.1f}" font-size="11" font-weight="bold" fill="#1b7837">Tangent L(t) &lt;= g(t)</text>')
+    svg.append(f'<text x="{sx_a(2.06):.1f}" y="{sy_a(2.42):.1f}" font-size="11" font-weight="bold" fill="#1b7837">Tangent L(t) &lt;= g(t)</text>')
     svg.append(f'<text x="{sx_a(4.25):.1f}" y="{sy_a(4.82):.1f}" font-size="10.5" font-weight="bold" fill="#08519c">Hyperbola strip [g(t), f(t)]</text>')
     svg.append(f'<text x="{sx_a(4.25):.1f}" y="{sy_a(4.53):.1f}" font-size="10.2" fill="#444">(vertical gap 1 / (2t + 1))</text>')
 
@@ -365,8 +369,8 @@ def build_fig2_geometry_and_scaling() -> None:
     for px, py in pts_unex:
         svg.append(f'<rect x="{px - 2.9:.1f}" y="{py - 2.9:.1f}" width="5.8" height="5.8" fill="#b2182b" stroke="#fff" stroke-width="0.9"/>')
 
-    # Endpoint value annotations
-    svg.append(f'<text x="{sx_b(56) - 6:.1f}" y="{sy_b(0.0871) - 9:.1f}" text-anchor="end" font-size="10.5" font-weight="bold" fill="#b2182b">0.087 (91.3% pruned)</text>')
+    # Endpoint value annotations placed cleanly above/below curves without overlap
+    svg.append(f'<text x="{sx_b(55.6):.1f}" y="{sy_b(0.21):.1f}" text-anchor="end" font-size="10.5" font-weight="bold" fill="#b2182b">0.087 (91.3% pruned)</text>')
     svg.append(
         f'<text x="{sx_b(56) - 6:.1f}" y="{sy_b(1.0703) + 16:.1f}" text-anchor="end" font-size="10.5" font-weight="bold" fill="#2166ac">'
         f'D / a<tspan dy="-4" font-size="8">1/3</tspan><tspan dy="4"> = 1.070</tspan></text>'
