@@ -9,7 +9,7 @@ description = "Arithmetic knowledge compilation, exact counting, and representat
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "modenexus>=0.2.0",
+    "modenexus>=0.3.0",
 ]
 
 [project.optional-dependencies]
