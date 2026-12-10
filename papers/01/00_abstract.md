@@ -1,6 +1,6 @@
 <!-- P1 Front-Matter and Abstract. Abstract budget: ~200 words. -->
 
-# On the Knowledge-Compilation Complexity of Integer Multiplication: Exponential DNNF Lower Bounds, Propagation Asymmetries, and Geometric Exclusion
+# Decomposable Circuit Complexity of Integer Multiplication
 
 ## Abstract
 

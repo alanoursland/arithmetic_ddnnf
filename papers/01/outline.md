@@ -1,7 +1,7 @@
 # Paper 01 Outline
 
 **Proposed Title:**  
-**On the Knowledge-Compilation Complexity of Integer Multiplication: Exponential DNNF Lower Bounds, Propagation Asymmetries, and Geometric Exclusion**
+**Decomposable Circuit Complexity of Integer Multiplication**
 
 ---
 
