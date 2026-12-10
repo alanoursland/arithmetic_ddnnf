@@ -8,7 +8,7 @@ Section 3 showed that any decomposable circuit for $n$-bit multiplication needs 
 
 Before measuring multiplication, we verify that the top-down DPLL compiler recovers compact circuits when bounded-width carry structure exists. Table 2 contrasts our parsimonious ripple-carry adder $A_n : X + Y = Z$ against universal schoolbook multiplication $M_n : XY = Z$ across $n = 2 \dots 8$. Under an interleaved LSB-to-MSB variable order, compiled d-DNNF size for addition grows **strictly linearly**:
 $$\text{nodes}(n) = 20n - 3, \qquad \text{edges}(n) = 32n - 12.$$
-At $n = 8$, compilation completes in 6.4 ms (157 nodes, 244 edges). Because each column passes only a single carry bit to the next, component caching reuses every residual subproblem immediately.
+At $n = 8$, compilation completes in 6.4 ms (157 nodes, 244 edges). Because each column passes only a single carry bit to the next—giving the ripple-carry encoding constant pathwidth and treewidth [cite:amarilli2020width]—component caching reuses every residual subproblem immediately.
 
 **Table 2.** Universal ripple-carry addition ($A_n$, interleaved order) versus universal schoolbook multiplication ($M_n$, min-fill and interleaved orders; $4^n$ models, 10s budget; `—` indicates $M_n$ was swept up to $n = 6$).
 

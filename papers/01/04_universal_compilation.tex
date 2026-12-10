@@ -9,7 +9,7 @@ Before measuring multiplication, we verify that the top-down DPLL compiler recov
 \[
 \text{nodes}(n) = 20n - 3, \qquad \text{edges}(n) = 32n - 12.
 \]
-At $n = 8$, compilation completes in 6.4~ms (157 nodes, 244 edges). Because each column passes only a single carry bit to the next, component caching reuses every residual subproblem immediately.
+At $n = 8$, compilation completes in 6.4~ms (157 nodes, 244 edges). Because each column passes only a single carry bit to the next---giving the ripple-carry encoding constant pathwidth and treewidth~\cite{amarilli2020width}---component caching reuses every residual subproblem immediately.
 
 \begin{table}[t]
 \centering

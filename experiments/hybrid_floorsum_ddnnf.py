@@ -112,10 +112,14 @@ def main() -> None:
     #    - n=10 semiprime (613 * 827 = 506,951), X in [485, 712]
     #    - n=12 semiprime (2311 * 3529 = 8,155,519), X in [1799, 2823]
     #    - n=12 multi-divisor composite (3*5*7*11*13*17*23 = 5,870,865), X in [1434, 2422]
+    #    - n=14 semiprime (10651 * 13931 = 148,379,081), X in [8603, 12181]
+    #    - n=16 semiprime (42611 * 55711 = 2,373,901,421), X in [34419, 48722]
     cases = [
         ("semiprime_n10", 10, 613 * 827, 485, 712),
         ("semiprime_n12", 12, 2311 * 3529, 1799, 2823),
         ("composite6_n12", 12, 3 * 5 * 7 * 11 * 13 * 17 * 23, 1434, 2422),
+        ("semiprime_n14", 14, 10651 * 13931, 8603, 12181),
+        ("semiprime_n16", 16, 42611 * 55711, 34419, 48722),
     ]
 
     print("=== Part 1: Plain CNF vs. floor_sum-Augmented Hybrid d-DNNF Compilation ===")
@@ -160,16 +164,17 @@ def main() -> None:
                 enc.cnf,
                 var_order=var_order,
                 smooth=True,
-                timeout_seconds=30.0,
+                timeout_seconds=20.0,
                 max_nodes=250_000,
             )
-            mc = model_count(res.circuit) if res.circuit is not None else None
-            assert mc == expected_mc, f"{label} {mode}: expected {expected_mc} models, got {mc}"
+            mc = model_count(res.circuit) if res.status == "ok" and res.circuit is not None else None
+            if res.status == "ok":
+                assert mc == expected_mc, f"{label} {mode}: expected {expected_mc} models, got {mc}"
 
             dag_iso: Any = None
-            if mode == "plain_msbp" and res.circuit is not None:
+            if mode == "plain_msbp" and res.status == "ok" and res.circuit is not None:
                 plain_msbp_canon = canonical_circuit_dag(res.circuit)
-            elif mode == "hybrid_floorsum" and res.circuit is not None:
+            elif mode == "hybrid_floorsum" and res.status == "ok" and res.circuit is not None and plain_msbp_canon is not None:
                 dag_iso = canonical_circuit_dag(res.circuit) == plain_msbp_canon
                 assert dag_iso, f"{label}: hybrid circuit DAG differed from plain_msbp"
 

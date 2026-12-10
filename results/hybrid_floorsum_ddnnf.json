@@ -28,7 +28,8 @@
       "decisions": 112,
       "dec_per_odd_x": 0.982,
       "model_count": 1,
-      "dag_isomorphic_to_plain_msbp": null
+      "dag_isomorphic_to_plain_msbp": null,
+      "status": "ok"
     },
     {
       "case": "semiprime_n10",
@@ -58,7 +59,8 @@
       "decisions": 113,
       "dec_per_odd_x": 0.991,
       "model_count": 1,
-      "dag_isomorphic_to_plain_msbp": null
+      "dag_isomorphic_to_plain_msbp": null,
+      "status": "ok"
     },
     {
       "case": "semiprime_n10",
@@ -88,7 +90,8 @@
       "decisions": 17,
       "dec_per_odd_x": 0.149,
       "model_count": 1,
-      "dag_isomorphic_to_plain_msbp": true
+      "dag_isomorphic_to_plain_msbp": true,
+      "status": "ok"
     },
     {
       "case": "semiprime_n12",
@@ -118,7 +121,8 @@
       "decisions": 512,
       "dec_per_odd_x": 0.998,
       "model_count": 1,
-      "dag_isomorphic_to_plain_msbp": null
+      "dag_isomorphic_to_plain_msbp": null,
+      "status": "ok"
     },
     {
       "case": "semiprime_n12",
@@ -148,7 +152,8 @@
       "decisions": 512,
       "dec_per_odd_x": 0.998,
       "model_count": 1,
-      "dag_isomorphic_to_plain_msbp": null
+      "dag_isomorphic_to_plain_msbp": null,
+      "status": "ok"
     },
     {
       "case": "semiprime_n12",
@@ -178,7 +183,8 @@
       "decisions": 28,
       "dec_per_odd_x": 0.055,
       "model_count": 1,
-      "dag_isomorphic_to_plain_msbp": true
+      "dag_isomorphic_to_plain_msbp": true,
+      "status": "ok"
     },
     {
       "case": "composite6_n12",
@@ -208,7 +214,8 @@
       "decisions": 490,
       "dec_per_odd_x": 0.992,
       "model_count": 8,
-      "dag_isomorphic_to_plain_msbp": null
+      "dag_isomorphic_to_plain_msbp": null,
+      "status": "ok"
     },
     {
       "case": "composite6_n12",
@@ -238,7 +245,8 @@
       "decisions": 493,
       "dec_per_odd_x": 0.998,
       "model_count": 8,
-      "dag_isomorphic_to_plain_msbp": null
+      "dag_isomorphic_to_plain_msbp": null,
+      "status": "ok"
     },
     {
       "case": "composite6_n12",
@@ -268,7 +276,132 @@
       "decisions": 54,
       "dec_per_odd_x": 0.109,
       "model_count": 8,
-      "dag_isomorphic_to_plain_msbp": true
+      "dag_isomorphic_to_plain_msbp": true,
+      "status": "ok"
+    },
+    {
+      "case": "semiprime_n14",
+      "width": 14,
+      "target": 148379081,
+      "x_range": [
+        8603,
+        12181
+      ],
+      "y_range": [
+        12182,
+        16383
+      ],
+      "odd_x_in_range": 1790,
+      "expected_models": 1,
+      "mode": "plain_msb3",
+      "order": "msb_pref_3",
+      "status": "budget_exceeded",
+      "dyadic_clauses_added": 0,
+      "dyadic_tested": 0,
+      "dyadic_pruned": 0,
+      "dyadic_skipped": 0,
+      "odd_candidates_pruned": 0,
+      "prepass_ms": 0.001,
+      "compile_s": 20.0028,
+      "nodes": null,
+      "edges": null,
+      "decisions": 1057,
+      "dec_per_odd_x": 0.591,
+      "model_count": null,
+      "dag_isomorphic_to_plain_msbp": null
+    },
+    {
+      "case": "semiprime_n14",
+      "width": 14,
+      "target": 148379081,
+      "x_range": [
+        8603,
+        12181
+      ],
+      "y_range": [
+        12182,
+        16383
+      ],
+      "odd_x_in_range": 1790,
+      "expected_models": 1,
+      "mode": "hybrid_floorsum",
+      "order": "msb_pref_11",
+      "status": "ok",
+      "dyadic_clauses_added": 129,
+      "dyadic_tested": 203,
+      "dyadic_pruned": 129,
+      "dyadic_skipped": 59,
+      "odd_candidates_pruned": 1786,
+      "prepass_ms": 1.16,
+      "compile_s": 0.8591,
+      "nodes": 589,
+      "edges": 588,
+      "decisions": 54,
+      "dec_per_odd_x": 0.03,
+      "model_count": 1,
+      "dag_isomorphic_to_plain_msbp": null
+    },
+    {
+      "case": "semiprime_n16",
+      "width": 16,
+      "target": 2373901421,
+      "x_range": [
+        34419,
+        48722
+      ],
+      "y_range": [
+        48724,
+        65535
+      ],
+      "odd_x_in_range": 7152,
+      "expected_models": 1,
+      "mode": "plain_msb3",
+      "order": "msb_pref_3",
+      "status": "budget_exceeded",
+      "dyadic_clauses_added": 0,
+      "dyadic_tested": 0,
+      "dyadic_pruned": 0,
+      "dyadic_skipped": 0,
+      "odd_candidates_pruned": 0,
+      "prepass_ms": 0.007,
+      "compile_s": 19.9973,
+      "nodes": null,
+      "edges": null,
+      "decisions": 681,
+      "dec_per_odd_x": 0.095,
+      "model_count": null,
+      "dag_isomorphic_to_plain_msbp": null
+    },
+    {
+      "case": "semiprime_n16",
+      "width": 16,
+      "target": 2373901421,
+      "x_range": [
+        34419,
+        48722
+      ],
+      "y_range": [
+        48724,
+        65535
+      ],
+      "odd_x_in_range": 7152,
+      "expected_models": 1,
+      "mode": "hybrid_floorsum",
+      "order": "msb_pref_13",
+      "status": "ok",
+      "dyadic_clauses_added": 358,
+      "dyadic_tested": 542,
+      "dyadic_pruned": 358,
+      "dyadic_skipped": 180,
+      "odd_candidates_pruned": 7144,
+      "prepass_ms": 3.691,
+      "compile_s": 3.0099,
+      "nodes": 769,
+      "edges": 768,
+      "decisions": 144,
+      "dec_per_odd_x": 0.02,
+      "model_count": 1,
+      "dag_isomorphic_to_plain_msbp": null
     }
   ],
   "trial_div_vs_floorsum": [
